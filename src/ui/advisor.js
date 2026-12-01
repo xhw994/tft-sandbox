@@ -61,6 +61,7 @@ function uniqueStrings(arr) {
 export function mountAdvisor(store) {
   const tabsEl = document.getElementById("advisor-tabs");
   const reorgBadgeEl = document.getElementById("reorg-tab-badge");
+  const ladderBadgeEl = document.getElementById("ladder-tab-badge");
   const bodyEl = document.getElementById("advisor-body");
 
   if (tabsEl) {
@@ -312,7 +313,7 @@ export function mountAdvisor(store) {
     const label = idx === 0 ? "首选推荐" : idx === 1 ? "体系备选" : "延伸方向";
     const cls = idx === 0 ? "is-primary" : "is-alt";
     const traitCnt = Array.isArray(row.traits) ? row.traits.length : 0;
-    const subChip = traitCnt > 0 ? `<span class="tactical-delta">${traitCnt}羁绊</span>` : "";
+    const subChip = traitCnt > 0 ? `<span class="tactical-delta">${traitCnt}激活</span>` : "";
     return (
       `<div class="tactical-box">` +
       subChip +
@@ -695,31 +696,90 @@ export function mountAdvisor(store) {
     );
   }
 
+  function renderReorgPlanCards(ctx, plans) {
+    const { state, game, ui } = ctx;
+    return (plans || []).map((p, i) => {
+      const previewing = isPreviewActive(ui, "reorg", i);
+      const remHtml = (p.removes || []).map((id) => {
+        const cur = (state.board || []).find((e) => e.id === id);
+        return miniUnitHtml(game, id, { out: true, star: cur ? cur.star : 1 });
+      }).join("");
+      const addHtml = (p.adds || []).map((a) => miniUnitHtml(game, a)).join("");
+      const diffHtml =
+        `<div class="reorg-diff">` +
+        (remHtml ? `<div class="reorg-diff-row"><span class="reorg-diff-label out">换下</span><div class="plan-units">${remHtml}</div></div>` : "") +
+        (addHtml ? `<div class="reorg-diff-row"><span class="reorg-diff-label in">换上</span><div class="plan-units">${addHtml}</div></div>` : "") +
+        `</div>`;
+
+      const xferNames = uniqueStrings((p.itemTransfers || []).flatMap((tr) => tr.items || [])).map((id) => store.itemName(id));
+      const xferHtml = xferNames.length
+        ? `<div class="plan-sub">装备继承：${esc(xferNames.join("、"))}</div>`
+        : "";
+      const keptHtml = p.keptCount > 0
+        ? `<div class="plan-sub">保留 ${p.keptCount} 张现有棋子${p.keptCoreNames && p.keptCoreNames.length ? "（含 " + esc(p.keptCoreNames.join("、")) + "）" : ""} · 核心保留率 ${p.keepPct}%</div>`
+        : "";
+      const traitsHtml = (p.traitChanges || []).slice(0, 6).map((c) => traitDeltaHtml(game, c)).join("");
+
+      return (
+        `<article class="plan-item${previewing ? " is-previewing" : ""}">` +
+        `<div class="plan-top">` +
+        `<div style="min-width:0">` +
+        `<div class="plan-title">${esc(p.title)}</div>` +
+        `<div class="plan-sub">人口 ${p.slots} / ${p.cap} · 激活 ${p.activeTraits} 条羁绊</div>` +
+        `</div>` +
+        `<span class="unlock-badge">保留 ${p.keepPct}%</span>` +
+        `</div>` +
+        diffHtml +
+        (traitsHtml ? `<div class="plan-traits">${traitsHtml}</div>` : "") +
+        xferHtml +
+        keptHtml +
+        `<div class="plan-foot">` +
+        `<span class="plan-sub">等级 ${p.requiredLevel}</span>` +
+        `<div class="plan-btns">` +
+        `<button type="button" class="btn sm${previewing ? " toggle-on" : ""}" data-preview-kind="reorg" data-preview-index="${i}">${previewing ? "预览中" : "预览棋盘"}</button>` +
+        `<button type="button" class="btn sm primary" data-apply-kind="reorg" data-apply-index="${i}">一键应用</button>` +
+        `</div>` +
+        `</div>` +
+        `</article>`
+      );
+    }).join("");
+  }
+
   function renderSystemBanner(ctx) {
     const { game, rec, state } = ctx;
     const sys = rec && rec.system;
-    if (!sys || sys.archetype === "open") return "";
-    const primaries = Array.isArray(sys.primaryTraits) ? sys.primaryTraits : [];
-    if (!primaries.length && (state.board || []).length < 2) return "";
+    const goal = Number(state.targetTraitCount) || 0;
+    const activeCnt = (rec && Array.isArray(rec.traits))
+      ? rec.traits.filter((t) => t && t.best && t.kind !== "solo").length
+      : 0;
+    if ((!sys || sys.archetype === "open") && goal <= 0) return "";
+    const primaries = Array.isArray(sys && sys.primaryTraits) ? sys.primaryTraits : [];
+    if (!primaries.length && (state.board || []).length < 2 && goal <= 0) return "";
     const traitsHtml = primaries.slice(0, 3).map((pt) => {
       const tr = game.traitById && game.traitById[pt.id];
       const ico = tr ? imgHtml(tr, "trait-delta-ico", pt.name, false) : "";
       return `<span class="sys-trait" data-tip="trait:${esc(pt.id)}">${ico}<span>${esc(pt.name)}</span></span>`;
     }).join("");
-    const archCls = `arch-${esc(sys.archetype || "vertical")}`;
+    const goalChipHtml = goal > 0
+      ? `<span class="sys-trait" title="目标激活非单人羁绊数量（非单个羁绊阶位）"><span>目标激活 ${goal} 羁绊 (${activeCnt}/${goal})</span></span>`
+      : "";
+    const archCls = `arch-${esc((sys && sys.archetype) || "flex_web")}`;
+    const archLabel = goal > 0 && activeCnt < goal
+      ? `凑 ${goal} 羁绊组合`
+      : ((sys && sys.archetypeLabel) || "体系优先");
     return (
       `<section class="system-strip" aria-label="当前识别体系">` +
       `<div class="system-strip-left">` +
       `<span class="eyebrow">识别体系</span>` +
-      `<div class="system-traits">${traitsHtml || '<span class="plan-sub" style="margin:0">多羁绊协同</span>'}</div>` +
+      `<div class="system-traits">${traitsHtml}${goalChipHtml || (!traitsHtml ? '<span class="plan-sub" style="margin:0">多羁绊协同</span>' : "")}</div>` +
       `</div>` +
-      `<span class="sys-arch-pill ${archCls}">${esc(sys.archetypeLabel || "体系优先")}</span>` +
+      `<span class="sys-arch-pill ${archCls}">${esc(archLabel)}</span>` +
       `</section>`
     );
   }
 
   function renderNormalMode(ctx) {
-    const { rec } = ctx;
+    const { rec, reorg, state } = ctx;
     let html = renderUnlockZone(ctx);
     if (!rec) {
       html += `<p class="advisor-empty">暂无分析结果。</p>`;
@@ -737,17 +797,26 @@ export function mountAdvisor(store) {
     }
 
     const open = Math.max(0, (rec.slots && rec.slots.max ? rec.slots.max : 0) - (rec.slots && rec.slots.used ? rec.slots.used : 0));
+    const goal = Number(state && state.targetTraitCount) || 0;
+    const activeCnt = Array.isArray(rec.traits) ? rec.traits.filter((t) => t && t.best && t.kind !== "solo").length : 0;
     const emptyBoard = !((ctx.state && ctx.state.board && ctx.state.board.length) > 0);
-    if (emptyBoard && typeof window !== "undefined" && window.META_COMPS && Array.isArray(window.META_COMPS.comps) && window.META_COMPS.comps.length) {
+    if (emptyBoard && goal <= 0 && typeof window !== "undefined" && window.META_COMPS && Array.isArray(window.META_COMPS.comps) && window.META_COMPS.comps.length) {
       html += `<div class="meta-cold-cta">` +
         `<span>不知道怎么起步？</span>` +
         `<button type="button" class="btn xs primary" data-open-meta-modal="1">浏览 S19 热门阵容库</button>` +
         `</div>`;
     }
     const planCards = (rec.plans || []).map((p, i) => renderPlanCard(ctx, p, i)).filter(Boolean).join("");
-    const plansTitle = open > 0 ? "补全阵容" : "推荐方案";
+    const fullBoardGoalCards = (!planCards && open === 0 && goal > activeCnt && reorg && Array.isArray(reorg.plans) && reorg.plans.length)
+      ? (reorg.status === "need-level"
+        ? `<div class="reorg-banner is-warn"><span>当前 <b>${reorg.level} 级</b>无法凑齐 ${goal} 激活羁绊，升至 <b>${reorg.minLevel} 级</b> 后可行：</span></div>`
+        : "") + renderReorgPlanCards(ctx, reorg.plans)
+      : "";
+    const plansTitle = fullBoardGoalCards
+      ? `凑 ${goal} 羁绊组合调整`
+      : (open > 0 ? (goal > activeCnt ? `凑 ${goal} 羁绊补全` : "补全阵容") : "推荐方案");
     html += `<section class="adv-sec"><div class="adv-sec-head"><span>${plansTitle}</span><span class="adv-hint">右键推荐卡可屏蔽</span></div>` +
-      (planCards || `<p class="advisor-empty">暂无补强方案。</p>`) + `</section>`;
+      (planCards || fullBoardGoalCards || `<p class="advisor-empty">暂无补强方案。</p>`) + `</section>`;
 
     const swapRows = open > 1 ? (rec.swaps || []).slice(0, 2) : (rec.swaps || []);
     const swapTitle = open > 1 ? "稍后替换" : "核心升级与替换";
@@ -815,7 +884,12 @@ export function mountAdvisor(store) {
       : 0;
     const banCount = Object.keys(state.bannedIds || {}).filter((id) => state.bannedIds[id]).length;
 
-    const goalPills = [6, 7, 8, 9, 10].map((n) =>
+    const presetGoals = [6, 7, 8, 9, 10];
+    if (goal > 0 && !presetGoals.includes(goal)) {
+      presetGoals.push(goal);
+      presetGoals.sort((a, b) => a - b);
+    }
+    const goalPills = presetGoals.map((n) =>
       `<button type="button" class="tc-pill${goal === n ? " active" : ""}" data-ladder-goal="${n}">${n}</button>`
     ).join("");
 
@@ -844,7 +918,7 @@ export function mountAdvisor(store) {
 
     const constraintsHtml =
       `<section class="tracker-constraints">` +
-      `<div class="tc-row"><span>目标羁绊数 <small style="color:var(--text-muted)">(当前 ${activeTraitsCount} 条)</small></span><div class="tc-pills">${goalPills}</div></div>` +
+      `<div class="tc-row"><span>目标激活羁绊数 <small style="color:var(--text-muted)">(当前 ${activeTraitsCount} 条)</small></span><div class="tc-pills">${goalPills}</div></div>` +
       `<div class="tc-row"><span>最高等级上限</span><div class="tc-pills">${maxLvlPills}</div></div>` +
       `<div class="tc-row"><span>必上（棋盘已锁 ${(state.board || []).length}）· 排除 ${banCount}</span></div>` +
       `<div class="tc-row" style="padding-top:4px;border-top:1px solid var(--border-subtle)">` +
@@ -894,24 +968,29 @@ export function mountAdvisor(store) {
   }
 
   function renderReorgMode(ctx) {
-    const { state, game, ui, reorg } = ctx;
+    const { state, game, reorg } = ctx;
     const rawTargets = state.traitTargets || {};
+    const goal = Number(state.targetTraitCount) || 0;
     const targetEntries = Object.keys(rawTargets)
       .filter((tid) => Number(rawTargets[tid]) > 0 && game.traitById && game.traitById[tid])
       .map((tid) => ({ id: tid, trait: game.traitById[tid], need: Number(rawTargets[tid]) }));
 
-    const targetChipsHtml = targetEntries.map(({ id, trait, need }) =>
+    const goalChipHtml = goal > 0
+      ? `<button type="button" class="reorg-target-chip" data-clear-goal="1" title="点击取消目标激活羁绊数"><span>激活 ${goal} 条羁绊</span><span aria-hidden="true">×</span></button>`
+      : "";
+    const targetChipsHtml = goalChipHtml + targetEntries.map(({ id, trait, need }) =>
       `<button type="button" class="reorg-target-chip" data-remove-target="${esc(id)}" data-need="${need}" data-tip="trait:${esc(id)}" title="点击取消此目标">` +
       imgHtml(trait, "trait-delta-ico", trait.name, false) +
       `<span>${esc(trait.name)} ${need}</span><span aria-hidden="true">×</span></button>`
     ).join("");
 
+    const totalGoalItems = targetEntries.length + (goal > 0 ? 1 : 0);
     let headBox = "";
-    if (targetEntries.length) {
+    if (totalGoalItems > 0) {
       headBox =
         `<section class="reorg-targets">` +
         `<div class="reorg-targets-head">` +
-        `<span class="eyebrow">目标羁绊 (${targetEntries.length})</span>` +
+        `<span class="eyebrow">整理目标 (${totalGoalItems})</span>` +
         `<button type="button" class="btn xs ghost" data-clear-targets="1">清空目标</button>` +
         `</div>` +
         `<div class="reorg-target-chips">${targetChipsHtml}</div>` +
@@ -935,7 +1014,7 @@ export function mountAdvisor(store) {
       return (
         `<section class="reorg-targets">` +
         `<div class="emblem-prompt-title">按目标羁绊整理当前阵容</div>` +
-        `<p class="emblem-prompt-sub">在左侧羁绊栏点击想要达成的档位（例如「离子火花 7」「护卫 2」），整理器会尽量保留高星与带装备核心，给出最少换人的调整方案。</p>` +
+        `<p class="emblem-prompt-sub">在左侧设定「羁绊数」（凑多羁绊组合）或点击单个羁绊档位（如「离子火花 7」），整理器会保留高星与带装备核心，给出最少换人方案。</p>` +
         quickHtml +
         `</section>` +
         renderBannedBar(ctx)
@@ -955,10 +1034,13 @@ export function mountAdvisor(store) {
     }
 
     if (reorg.status === "already-met") {
+      const metDesc = goal > 0 && !targetEntries.length
+        ? `当前棋盘（${reorg.used} / ${reorg.cap} 人口）已激活 ${reorg.activeTraits} 条羁绊（目标 ${goal} 条），无需换人！`
+        : `当前棋盘（${reorg.used} / ${reorg.cap} 人口）已达成全部整理目标，无需换人！`;
       return (
         headBox +
         `<div class="reorg-banner is-good">` +
-        `<span>当前棋盘（${reorg.used} / ${reorg.cap} 人口）已达成全部目标羁绊，无需换人！</span>` +
+        `<span>${metDesc}</span>` +
         `</div>` +
         renderBannedBar(ctx)
       );
@@ -972,56 +1054,12 @@ export function mountAdvisor(store) {
     if (!plans.length) {
       return (
         headBox +
-        `<p class="advisor-empty">当前等级与禁用/解锁约束下暂无可行调整，可尝试减少目标羁绊、开启棱彩、或提高等级。</p>` +
+        `<p class="advisor-empty">当前等级与禁用/解锁约束下暂无可行调整，可尝试降低目标羁绊数、开启棱彩、或提高等级。</p>` +
         renderBannedBar(ctx)
       );
     }
 
-    const cardsHtml = plans.map((p, i) => {
-      const previewing = isPreviewActive(ui, "reorg", i);
-      const remHtml = (p.removes || []).map((id) => {
-        const cur = (state.board || []).find((e) => e.id === id);
-        return miniUnitHtml(game, id, { out: true, star: cur ? cur.star : 1 });
-      }).join("");
-      const addHtml = (p.adds || []).map((a) => miniUnitHtml(game, a)).join("");
-      const diffHtml =
-        `<div class="reorg-diff">` +
-        (remHtml ? `<div class="reorg-diff-row"><span class="reorg-diff-label out">换下</span><div class="plan-units">${remHtml}</div></div>` : "") +
-        (addHtml ? `<div class="reorg-diff-row"><span class="reorg-diff-label in">换上</span><div class="plan-units">${addHtml}</div></div>` : "") +
-        `</div>`;
-
-      const xferNames = uniqueStrings((p.itemTransfers || []).flatMap((tr) => tr.items || [])).map((id) => store.itemName(id));
-      const xferHtml = xferNames.length
-        ? `<div class="plan-sub">装备继承：${esc(xferNames.join("、"))}</div>`
-        : "";
-      const keptHtml = p.keptCount > 0
-        ? `<div class="plan-sub">保留 ${p.keptCount} 张现有棋子${p.keptCoreNames && p.keptCoreNames.length ? "（含 " + esc(p.keptCoreNames.join("、")) + "）" : ""} · 核心保留率 ${p.keepPct}%</div>`
-        : "";
-      const traitsHtml = (p.traitChanges || []).slice(0, 6).map((c) => traitDeltaHtml(game, c)).join("");
-
-      return (
-        `<article class="plan-item${previewing ? " is-previewing" : ""}">` +
-        `<div class="plan-top">` +
-        `<div style="min-width:0">` +
-        `<div class="plan-title">${esc(p.title)}</div>` +
-        `<div class="plan-sub">人口 ${p.slots} / ${p.cap} · 激活 ${p.activeTraits} 条羁绊</div>` +
-        `</div>` +
-        `<span class="unlock-badge">保留 ${p.keepPct}%</span>` +
-        `</div>` +
-        diffHtml +
-        (traitsHtml ? `<div class="plan-traits">${traitsHtml}</div>` : "") +
-        xferHtml +
-        keptHtml +
-        `<div class="plan-foot">` +
-        `<span class="plan-sub">等级 ${p.requiredLevel}</span>` +
-        `<div class="plan-btns">` +
-        `<button type="button" class="btn sm${previewing ? " toggle-on" : ""}" data-preview-kind="reorg" data-preview-index="${i}">${previewing ? "预览中" : "预览棋盘"}</button>` +
-        `<button type="button" class="btn sm primary" data-apply-kind="reorg" data-apply-index="${i}">一键应用</button>` +
-        `</div>` +
-        `</div>` +
-        `</article>`
-      );
-    }).join("");
+    const cardsHtml = renderReorgPlanCards(ctx, plans);
 
     return headBox + levelBanner + `<section class="adv-sec">${cardsHtml}</section>` + renderBannedBar(ctx);
   }
@@ -1067,8 +1105,15 @@ export function mountAdvisor(store) {
     }
     if (reorgBadgeEl) {
       const tCnt = Object.keys(state.traitTargets || {}).filter((k) => Number(state.traitTargets[k]) > 0).length;
-      reorgBadgeEl.hidden = tCnt <= 0;
-      reorgBadgeEl.textContent = tCnt > 0 ? String(tCnt) : "";
+      const gCnt = (Number(state.targetTraitCount) || 0) > 0 ? 1 : 0;
+      const total = tCnt + gCnt;
+      reorgBadgeEl.hidden = total <= 0;
+      reorgBadgeEl.textContent = total > 0 ? String(total) : "";
+    }
+    if (ladderBadgeEl) {
+      const goal = Number(state.targetTraitCount) || 0;
+      ladderBadgeEl.hidden = goal <= 0;
+      ladderBadgeEl.textContent = goal > 0 ? String(goal) : "";
     }
     if (bodyEl) {
       bodyEl.innerHTML = mode === "ladder" ? renderLadderMode(ctx)
@@ -1195,8 +1240,12 @@ export function mountAdvisor(store) {
         store.toggleTraitTarget(el.getAttribute("data-quick-target"), Number(el.getAttribute("data-need")) || 0);
         return;
       }
+      if (t.closest("[data-clear-goal]")) {
+        store.setSettings({ targetTraitCount: 0 });
+        return;
+      }
       if (t.closest("[data-clear-targets]")) {
-        store.clearTraitTargets();
+        store.setSettings({ traitTargets: {}, targetTraitCount: 0 });
         return;
       }
       if ((el = t.closest("[data-enable-prism]"))) {

@@ -283,12 +283,14 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
   const board = (boardInput || []).filter((e) => e && game.byId[e.id]).map(copyEntry);
   const safeCtx = Object.assign({ level: 8, extraSlots: 0, emblems: {}, prismatic: {}, looseItems: [], bannedIds: {}, allowLocked: true }, ctx || {});
   const rawTargets = options.traitTargets || safeCtx.traitTargets || {};
+  const countGoal = Math.max(0, Number(options.targetTraitCount != null ? options.targetTraitCount : safeCtx.targetTraitCount) || 0);
   const pris = safeCtx.prismatic || {};
   const labels = options.labels || {};
   const requireBoardLocked = options.requireBoardRelatedLocked !== false;
   const maxPlans = options.maxPlans || 3;
 
   const currentCounts = countTraitsForBoard(board, safeCtx, game);
+  const ownedActive = activeNonSoloCount(currentCounts, safeCtx, game);
   const targets = [];
   const blockedTargets = [];
 
@@ -319,25 +321,45 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
     return {
       status: "blocked",
       targets,
+      targetTraitCount: countGoal,
+      activeTraits: ownedActive,
       blockedTargets,
       plans: [],
       quickSuggestions: buildQuickSuggestions(board, safeCtx, game)
     };
   }
 
-  if (!targets.length) {
+  if (!targets.length && countGoal <= 0) {
     return {
       status: "no-targets",
       targets: [],
+      targetTraitCount: 0,
+      activeTraits: ownedActive,
       blockedTargets: [],
       plans: [],
       quickSuggestions: buildQuickSuggestions(board, safeCtx, game)
     };
   }
 
+  const nonSoloTotal = (game.data.traits || []).filter((t) => t.kind !== "solo").length;
+  if (countGoal > nonSoloTotal) {
+    return {
+      status: "impossible",
+      cap: game.capacity(board, safeCtx),
+      used: game.slotsOf(board),
+      level: safeCtx.level,
+      targets,
+      targetTraitCount: countGoal,
+      activeTraits: ownedActive,
+      blockedTargets: [],
+      plans: [],
+      quickSuggestions: []
+    };
+  }
+
   const curCap = game.capacity(board, safeCtx);
   const curUsed = game.slotsOf(board);
-  const alreadyMet = curUsed <= curCap && targets.every((t) => t.current >= t.need);
+  const alreadyMet = curUsed <= curCap && targets.every((t) => t.current >= t.need) && ownedActive >= countGoal;
   if (alreadyMet) {
     return {
       status: "already-met",
@@ -345,6 +367,8 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       used: curUsed,
       level: safeCtx.level,
       targets,
+      targetTraitCount: countGoal,
+      activeTraits: ownedActive,
       blockedTargets: [],
       plans: [],
       quickSuggestions: []
@@ -361,14 +385,21 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
   for (const tid of Object.keys(safeCtx.emblems || {})) {
     if ((safeCtx.emblems[tid] || 0) > 0) boardTraitIds[tid] = 1;
   }
-  const ownedActive = activeNonSoloCount(currentCounts, safeCtx, game);
 
   // Compute keep cost for each current unit and sort removable order (cheapest/least-core first)
   const boardMeta = board.map((e, idx) => {
     const u = game.byId[e.id];
     const eff = game.effectiveTraits(e);
     let targetHits = 0;
-    for (const tid of eff) if (targetTraitSet.has(tid)) targetHits++;
+    let activeLinks = 0;
+    for (const tid of eff) {
+      if (targetTraitSet.has(tid)) targetHits++;
+      const tr = game.traitById[tid];
+      if (!tr || tr.kind === "solo") continue;
+      const c = currentCounts[tid] || 0;
+      const isAct = (tr.breakpoints || []).some((bp) => effectiveStyle(bp, tid, pris) > 0 && c >= bp.need);
+      if (isAct) activeLinks++;
+    }
     return {
       idx,
       entry: e,
@@ -376,6 +407,7 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       slots: (u && u.slots) || 1,
       isFocus: !!(safeCtx.focusId && e.id === safeCtx.focusId),
       targetHits,
+      activeLinks,
       keepCost: keepCostOf(e, game, safeCtx, targetTraitSet, labels)
     };
   });
@@ -439,17 +471,17 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       }
     }
 
-    // Removable units sorted by ascending keepCost (prefer dropping expendable non-target units first)
+    // Removable units sorted by ascending keepCost (prefer dropping expendable non-target / orphan units first)
     const flexMeta = boardMeta.slice().sort((a, b) =>
       (a.isFocus ? 1 : 0) - (b.isFocus ? 1 : 0) ||
       a.targetHits - b.targetHits ||
-      a.keepCost - b.keepCost
+      (countGoal > 0 ? (a.keepCost - b.keepCost || a.activeLinks - b.activeLinks) : (a.keepCost - b.keepCost))
     );
 
     const results = [];
     const seenBoards = new Set();
     let nodes = 0;
-    const NODE_LIMIT = 14000;
+    const NODE_LIMIT = countGoal > 0 ? 48000 : 14000;
 
     function solveAdds(keptMeta, removedMeta) {
       const keptBoard = keptMeta.map((m) => m.entry);
@@ -460,12 +492,44 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       const keptCounts = countTraitsForBoard(keptBoard, lvlCtx, game);
       const defs = targets.map((t) => Math.max(0, t.need - (keptCounts[t.id] || 0)));
       const totalDef = defs.reduce((a, b) => a + b, 0);
+      const keptActive = countGoal > 0 ? activeNonSoloCount(keptCounts, lvlCtx, game) : 0;
 
-      if (totalDef === 0) {
+      if (totalDef === 0 && keptActive >= countGoal) {
         recordSolution(keptMeta, removedMeta, []);
         return;
       }
-      if (remSlots === 0 || M === 0) return;
+      if (remSlots === 0) return;
+
+      if (countGoal > 0 && typeof game.track === "function") {
+        // Fast upper bound: each added unit carries at most 3 non-solo traits
+        if (keptActive + remSlots * 3 < countGoal) return;
+        for (let t = 0; t < T; t++) {
+          if (defs[t] > remSlots) return;
+        }
+        const splitBanned = Object.assign({}, safeCtx.bannedIds || {});
+        for (const rm of removedMeta) splitBanned[rm.entry.id] = true;
+        const splitCtx = Object.assign({}, lvlCtx, { bannedIds: splitBanned });
+        const stepCap = remSlots <= 2 ? 1200 : 3200;
+        const budget = Math.max(600, Math.min(stepCap, NODE_LIMIT - nodes));
+        const task = game.track(keptBoard, splitCtx, {
+          targetTraitCount: countGoal,
+          traitTargets: rawTargets,
+          maxLevel: level,
+          requireBoardRelatedLocked: requireBoardLocked
+        });
+        const snap = task.step(budget);
+        nodes += (snap && snap.visited) ? snap.visited : 1;
+        const foundPlans = (snap && snap.plans) || [];
+        for (const tp of foundPlans) {
+          const addUnits = (tp.adds || [])
+            .map((a) => game.byId[typeof a === "string" ? a : a.id])
+            .filter(Boolean);
+          recordSolution(keptMeta, removedMeta, addUnits);
+        }
+        return;
+      }
+
+      if (M === 0) return;
       for (let t = 0; t < T; t++) {
         if (defs[t] > remSlots || defs[t] > suffixSupply[t][0]) return;
       }
@@ -633,10 +697,10 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
 
     for (let r = 0; r <= maxRem; r++) {
       enumRemovals(r, 0);
-      // Once we found plans at removal count r (and tried r+1 for better keepLoss/dual-trait swaps), stop expanding
+      // Once we found plans at removal count r, stop expanding deeper removal counts when chasing trait-count goal (or after r+1 for traitTargets)
       if (results.length >= maxPlans && r >= 1) {
         const minRemFound = Math.min(...results.map((p) => p.removes.length));
-        if (r >= minRemFound + 1) break;
+        if (countGoal > 0 ? r >= minRemFound : r >= minRemFound + 1) break;
       }
       if (nodes > NODE_LIMIT) break;
     }
@@ -663,6 +727,8 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       used: curUsed,
       level: safeCtx.level,
       targets,
+      targetTraitCount: countGoal,
+      activeTraits: ownedActive,
       blockedTargets: [],
       plans,
       quickSuggestions: []
@@ -680,6 +746,8 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
         level: safeCtx.level,
         minLevel: nextLvl,
         targets,
+        targetTraitCount: countGoal,
+        activeTraits: ownedActive,
         blockedTargets: [],
         plans: nextPlans,
         quickSuggestions: []
@@ -693,6 +761,8 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
     used: curUsed,
     level: safeCtx.level,
     targets,
+    targetTraitCount: countGoal,
+    activeTraits: ownedActive,
     blockedTargets: [],
     plans: [],
     quickSuggestions: []

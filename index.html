@@ -153,11 +153,11 @@
     <aside class="traits-rail" aria-label="羁绊与已有装备">
       <div class="pane-head">
         <span class="eyebrow">羁绊 <span id="active-trait-count" class="eyebrow-count">0 激活</span></span>
-        <div class="stepper compact" role="group" aria-label="目标羁绊数">
-          <span class="stepper-label">目标</span>
-          <button type="button" id="btn-goal-dec" aria-label="减少目标羁绊数">−</button>
+        <div class="stepper compact" id="goal-stepper" role="group" aria-label="目标激活羁绊数量" title="目标激活羁绊数量（凑多羁绊组合，非单个羁绊阶位）">
+          <span class="stepper-label">羁绊数</span>
+          <button type="button" id="btn-goal-dec" aria-label="减少目标激活羁绊数">−</button>
           <span class="stepper-val" id="val-goal">0</span>
-          <button type="button" id="btn-goal-inc" aria-label="增加目标羁绊数">+</button>
+          <button type="button" id="btn-goal-inc" aria-label="增加目标激活羁绊数">+</button>
         </div>
       </div>
 
@@ -247,7 +247,7 @@
         <div class="advisor-tabs" id="advisor-tabs" role="tablist" aria-label="右侧分析模式">
           <button type="button" class="adv-tab active" data-view-tab="normal" role="tab" aria-selected="true">策略建议</button>
           <button type="button" class="adv-tab" data-view-tab="reorg" role="tab" aria-selected="false">阵容整理<span class="adv-tab-badge" id="reorg-tab-badge" hidden></span></button>
-          <button type="button" class="adv-tab" data-view-tab="ladder" role="tab" aria-selected="false">羁绊天梯</button>
+          <button type="button" class="adv-tab" data-view-tab="ladder" role="tab" aria-selected="false">羁绊天梯<span class="adv-tab-badge" id="ladder-tab-badge" hidden></span></button>
         </div>
       </div>
       <div id="advisor-body" class="advisor-scroll"></div>

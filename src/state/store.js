@@ -661,10 +661,21 @@ export function createStore() {
       });
     }
 
-    // 7b. Run board reorganization planner when in reorg view
-    if (state.viewMode === "reorg") {
+    // 7b. Run board reorganization planner when in reorg view (or when full board has an unmet trait-count goal)
+    const openSlots = Math.max(0, ((rec && rec.slots && rec.slots.max) || 0) - ((rec && rec.slots && rec.slots.used) || 0));
+    const activeNonSoloCnt = (rec && Array.isArray(rec.traits))
+      ? rec.traits.filter((t) => t && t.best && t.kind !== "solo").length
+      : 0;
+    const needsFullBoardGoalReorg =
+      state.viewMode === "normal" &&
+      (state.targetTraitCount || 0) > activeNonSoloCnt &&
+      state.board.length > 0 &&
+      openSlots === 0;
+
+    if (state.viewMode === "reorg" || needsFullBoardGoalReorg) {
       analysis.reorg = planBoardReorg(state.board, ctx, game, {
         traitTargets: state.traitTargets,
+        targetTraitCount: state.targetTraitCount,
         labels: freshLabels,
         requireBoardRelatedLocked: true
       });

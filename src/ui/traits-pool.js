@@ -35,11 +35,19 @@ function tierLabelOf(style) {
 
 export function mountTraitsPool(store) {
   const activeCountEl = $("active-trait-count");
+  const goalStepperEl = $("goal-stepper");
   const btnGoalDec = $("btn-goal-dec");
   const valGoalEl = $("val-goal");
   const btnGoalInc = $("btn-goal-inc");
   const listEl = $("traits-list");
   const targetBarEl = $("traits-target-bar");
+
+  function maxTraitCountGoal() {
+    const game = store.getGame();
+    const traits = (game && game.data && game.data.traits) || [];
+    const nonSolo = traits.filter((t) => t && t.kind !== "solo").length;
+    return Math.min(15, nonSolo > 0 ? nonSolo : 15);
+  }
 
   const rowPool = new Map();
   let emptyNoteEl = null;
@@ -56,8 +64,12 @@ export function mountTraitsPool(store) {
         store.setPlaystyle("reorg");
         return;
       }
+      if (t.closest("[data-open-ladder]")) {
+        store.setPlaystyle("ladder");
+        return;
+      }
       if (t.closest("[data-clear-targets]")) {
-        store.clearTraitTargets();
+        store.setSettings({ traitTargets: {}, targetTraitCount: 0 });
       }
     });
   }
@@ -71,8 +83,7 @@ export function mountTraitsPool(store) {
 
   if (btnGoalInc) {
     btnGoalInc.addEventListener("click", () => {
-      const game = store.getGame();
-      const maxTraits = game && game.data && game.data.traits ? game.data.traits.length : 47;
+      const maxTraits = maxTraitCountGoal();
       const cur = store.getState().targetTraitCount || 0;
       if (cur < maxTraits) store.setSettings({ targetTraitCount: cur + 1 });
     });
@@ -218,9 +229,8 @@ export function mountTraitsPool(store) {
   }
 
   function renderGoalAndCount(activeCount) {
-    const game = store.getGame();
     const state = store.getState();
-    const maxTraits = game && game.data && game.data.traits ? game.data.traits.length : 47;
+    const maxTraits = maxTraitCountGoal();
     const goal = state.targetTraitCount || 0;
     const key = activeCount + "|" + goal + "|" + maxTraits;
     if (key === lastGoalKey) return;
@@ -230,6 +240,12 @@ export function mountTraitsPool(store) {
     if (valGoalEl) valGoalEl.textContent = String(goal);
     if (btnGoalDec) btnGoalDec.disabled = goal <= 0;
     if (btnGoalInc) btnGoalInc.disabled = goal >= maxTraits;
+    if (goalStepperEl) {
+      goalStepperEl.classList.toggle("is-active", goal > 0);
+      goalStepperEl.title = goal > 0
+        ? "目标激活 " + goal + " 条非单人羁绊（当前已激活 " + activeCount + " 条）"
+        : "目标激活羁绊数量（凑多羁绊组合，非单个羁绊阶位）";
+    }
   }
 
   function updateRow(ref, n, best, target, prisMap) {
@@ -353,22 +369,39 @@ export function mountTraitsPool(store) {
 
     if (targetBarEl) {
       const targetIds = Object.keys(targets).filter((k) => Number(targets[k]) > 0);
-      const inReorg = state.viewMode === "reorg";
-      const barKey = targetIds.length + "|" + (inReorg ? 1 : 0);
+      const goal = state.targetTraitCount || 0;
+      const mode = state.viewMode || "normal";
+      const barKey = targetIds.length + "|" + goal + "|" + activeCount + "|" + mode;
       if (barKey !== lastTargetBarKey) {
         lastTargetBarKey = barKey;
-        if (!targetIds.length) {
+        if (!targetIds.length && goal <= 0) {
           targetBarEl.hidden = true;
           targetBarEl.textContent = "";
         } else {
           targetBarEl.hidden = false;
-          targetBarEl.innerHTML =
-            '<span class="ttb-label">目标羁绊 <b>' + targetIds.length + "</b> 项</span>" +
-            '<div class="ttb-actions">' +
-            (inReorg
+          let labelHtml = "";
+          let primaryBtn = "";
+          if (goal > 0 && targetIds.length > 0) {
+            labelHtml = '<span class="ttb-label">凑 <b>' + goal + "</b> 羁绊 · 锁 <b>" + targetIds.length + "</b> 项</span>";
+            primaryBtn = mode === "reorg"
               ? '<span class="ttb-active">整理中</span>'
-              : '<button type="button" class="btn xs primary" data-open-reorg="1">整理阵容</button>') +
-            '<button type="button" class="btn xs ghost" data-clear-targets="1" title="清空目标羁绊">清空</button>' +
+              : '<button type="button" class="btn xs primary" data-open-reorg="1">整理阵容</button>';
+          } else if (goal > 0) {
+            labelHtml = '<span class="ttb-label">目标 <b>' + goal + "</b> 激活羁绊 <small>(" + activeCount + "/" + goal + ")</small></span>";
+            primaryBtn = mode === "ladder"
+              ? '<span class="ttb-active">天梯中</span>'
+              : '<button type="button" class="btn xs primary" data-open-ladder="1">羁绊天梯</button>';
+          } else {
+            labelHtml = '<span class="ttb-label">目标羁绊 <b>' + targetIds.length + "</b> 项</span>";
+            primaryBtn = mode === "reorg"
+              ? '<span class="ttb-active">整理中</span>'
+              : '<button type="button" class="btn xs primary" data-open-reorg="1">整理阵容</button>';
+          }
+          targetBarEl.innerHTML =
+            labelHtml +
+            '<div class="ttb-actions">' +
+            primaryBtn +
+            '<button type="button" class="btn xs ghost" data-clear-targets="1" title="清空目标">清空</button>' +
             "</div>";
         }
       }

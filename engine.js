@@ -346,14 +346,20 @@ var TFT = (function () {
       });
     }
 
-    function orderPlanRows(plans) {
+    function orderPlanRows(plans, ctx) {
       var ordered = orderedAssessmentRows(plans);
+      var goal = (ctx && Number(ctx.targetTraitCount)) || 0;
       return ordered.slice().sort(function (a, b) {
         var ga = effectiveStatusGroup(a.assessment);
         var gb = effectiveStatusGroup(b.assessment);
         if (ga !== gb) return ga - gb;
-        var aRank = a.assessment.score.mid + modeledLoBonus(a.assessment) + (a.systemScore || 0) * 0.55 + (a.score || 0) * 0.06;
-        var bRank = b.assessment.score.mid + modeledLoBonus(b.assessment) + (b.systemScore || 0) * 0.55 + (b.score || 0) * 0.06;
+        if (goal > 0) {
+          var ac = Math.min(a.activeTraitCount || 0, goal);
+          var bc = Math.min(b.activeTraitCount || 0, goal);
+          if (ac !== bc) return bc - ac;
+        }
+        var aRank = a.assessment.score.mid + modeledLoBonus(a.assessment) + (a.systemScore || 0) * 0.55 + (a.score || 0) * 0.06 + (goal > 0 ? (a.activeTraitCount || 0) * 1.5 : 0);
+        var bRank = b.assessment.score.mid + modeledLoBonus(b.assessment) + (b.systemScore || 0) * 0.55 + (b.score || 0) * 0.06 + (goal > 0 ? (b.activeTraitCount || 0) * 1.5 : 0);
         if (Math.abs(aRank - bRank) > 1e-6) return bRank - aRank;
         return String(a.assessment.candidateId).localeCompare(String(b.assessment.candidateId));
       });
@@ -510,7 +516,16 @@ var TFT = (function () {
       if (!info) return true;
       if (ctx && (ctx.focusId === unit.id || ctx.unlockTargetId === unit.id)) return true;
       if (unit.grantsUnit && ctx && (ctx.mode || "auto") === "reroll") return true;
-      if (!board || !board.length) return true;
+      if (!board || !board.length) {
+        if (opts && opts.relaxed) {
+          var emptyTargets = (ctx && ctx.traitTargets) || {};
+          var emptyReqs = extractUnlockTraitIds(String(info.text || ""));
+          if (emptyReqs.some(function (tid) { return Number(emptyTargets[tid]) > 0; })) return true;
+          if ((unit.traits || []).some(function (tid) { return Number(emptyTargets[tid]) > 0; })) return true;
+          return false;
+        }
+        return true;
+      }
       var strict = !(opts && opts.relaxed);
       var ownedIds = boardIds(board);
       if (info.units && info.units.length) {
@@ -588,6 +603,18 @@ var TFT = (function () {
     function isFlexMultiplierTrait(trait) {
       if (!trait || !trait.desc) return false;
       return /每(?:拥有|激活|个)[^。]*激活[^。]*羁绊|each active trait/i.test(trait.desc);
+    }
+
+    function minActiveNeedOf(trait, ctx) {
+      if (!trait || trait.kind === "solo") return Infinity;
+      var pris = prismaticOn(ctx || {}, trait.id);
+      var m = Infinity;
+      for (var i = 0; i < trait.breakpoints.length; i++) {
+        if (enabledStyle(trait.breakpoints[i], pris) > 0 && trait.breakpoints[i].need < m) {
+          m = trait.breakpoints[i].need;
+        }
+      }
+      return m;
     }
 
     function maxBreakpointNeed(trait, ctx) {
@@ -724,12 +751,15 @@ var TFT = (function () {
       var level = ctx.level || 8;
 
       var archetype = "open";
+      var traitCountGoal = Number(ctx.targetTraitCount) || 0;
       var strongVertical = top && top.isDeep && (top.effectiveBodies >= 5 || (top.trait.countMode === "stars" && top.count >= 7));
-      if (!entries.length && !ranked.length) {
+      if (traitCountGoal > 0 && (traitCountGoal >= 5 || traitCountGoal > activeNonSolo) && maxTraitTarget < 5) {
+        archetype = "flex_web";
+      } else if (!entries.length && !ranked.length) {
         archetype = "open";
       } else if (mode === "reroll" || (level <= 7 && entries.length >= 2 && lowCostStars >= 2 && avgCost <= 2.35 && highCostCount === 0)) {
         archetype = "reroll";
-      } else if ((ctx.targetTraitCount || 0) >= 6 || (hasFlexMultiplier && maxBodies < 5 && maxTraitTarget < 5) ||
+      } else if (traitCountGoal >= 4 || (hasFlexMultiplier && maxBodies < 5 && maxTraitTarget < 5) ||
                  (entries.length >= 4 && activeNonSolo >= 4 && topShare <= 0.55 && maxBodies <= 3 && maxTraitTarget < 5)) {
         archetype = "flex_web";
       } else if (maxTraitTarget >= 5 || (strongVertical && mode !== "fast8")) {
@@ -770,7 +800,11 @@ var TFT = (function () {
         }
       }
 
-      var confidence = !entries.length ? 0 : entries.length === 1 && !(top && (top.emblemTotal > 0 || top.targetNeed > 0)) ? 0.45 : Math.min(1, 0.55 + entries.length * 0.1);
+      var confidence = !entries.length
+        ? (traitCountGoal > 0 ? 0.8 : 0)
+        : entries.length === 1 && !(top && (top.emblemTotal > 0 || top.targetNeed > 0)) && traitCountGoal <= 0
+          ? 0.45
+          : Math.min(1, 0.55 + entries.length * 0.1);
       return {
         archetype: archetype,
         archetypeLabel: ARCHETYPE_LABELS[archetype] || "灵活过渡",
@@ -799,8 +833,12 @@ var TFT = (function () {
       var hitPrimary = false;
       var hitsPrimaryBp = false;
       var activatedCount = 0;
+      var newlyActivated = 0;
+      var overstackCount = 0;
       var sharedCount = 0;
       var foreignBands = 0;
+      var traitCountGoal = Number(ctx && ctx.targetTraitCount) || 0;
+      var chasingCountGoal = traitCountGoal > 0 && (sys.activeNonSolo || 0) < traitCountGoal;
 
       for (var i = 0; i < unit.traits.length; i++) {
         var tid = unit.traits[i];
@@ -815,6 +853,8 @@ var TFT = (function () {
         var hitsBp = n1 > n0;
         var progresses = !hitsBp && !!s1.next && c1 > c0;
         if (hitsBp) activatedCount += 1;
+        if (n0 === 0 && n1 > 0) newlyActivated += 1;
+        else if (n0 > 0 && Number(traitTargets[tid] || 0) <= c0) overstackCount += 1;
 
         if (sys.primaryMap[tid]) {
           hitPrimary = true;
@@ -845,6 +885,10 @@ var TFT = (function () {
       }
 
       // Multi-trait synergy web bonuses
+      if (chasingCountGoal) {
+        if (newlyActivated > 0) score += newlyActivated * 7.5;
+        else if (overstackCount > 0 && activatedCount === 0) score -= 2.5;
+      }
       if (activatedCount >= 2) {
         score += (arch === "flex_web" ? 6.5 : 2.8) * (activatedCount - 1);
       } else if (sharedCount >= 2) {
@@ -902,7 +946,10 @@ var TFT = (function () {
 
       var tier = "splash";
       var tag = "";
-      if (hitPrimary && (hitsPrimaryBp || arch === "vertical" || arch === "reroll" || score >= 8)) {
+      if (chasingCountGoal && newlyActivated >= 1) {
+        tier = "bridge";
+        tag = newlyActivated >= 2 ? "凑羁绊 +" + newlyActivated : "凑羁绊";
+      } else if (hitPrimary && (hitsPrimaryBp || arch === "vertical" || arch === "reroll" || score >= 8)) {
         tier = "core";
         tag = "体系核心";
       } else if (activatedCount >= 2 || (arch === "flex_web" && activatedCount >= 1)) {
@@ -1420,22 +1467,43 @@ var TFT = (function () {
       });
     }
 
+    function activatesInstantNonSolo(unit, board, ctx) {
+      return (unit.traits || []).some(function (tid) {
+        var tr = traitById[tid];
+        if (!tr || tr.kind === "solo") return false;
+        var minNeed = minActiveNeedOf(tr, ctx);
+        if (minNeed > 1) return false;
+        return traitCount(tr, board, ctx).total === 0;
+      });
+    }
+
     // Foreign units (no shared non-solo trait) are never offered; low-cost ones must activate or advance a trait.
-    function admissible(unit, board, ctx) {
+    function admissible(unit, board, ctx, opt) {
       if (!board.length) return true;
       if (unit.grantsUnit && (ctx.mode || "auto") === "reroll") return true;
-      if (!sharesCore(unit, board)) return false;
+      var flex = !!(opt && opt.flexMode);
+      if (!sharesCore(unit, board) && !(flex && activatesInstantNonSolo(unit, board, ctx))) return false;
       if (unit.cost >= curveOf(ctx).floor) return true;
       var trial = board.concat([{ id: unit.id, star: 1, mark: "" }]);
-      return reasons(board, trial, ctx).length > 0;
+      if (reasons(board, trial, ctx).length > 0) return true;
+      if (flex) {
+        var nonSoloCnt = 0;
+        for (var i = 0; i < unit.traits.length; i++) {
+          var tr = traitById[unit.traits[i]];
+          if (tr && tr.kind !== "solo") nonSoloCnt++;
+        }
+        if (nonSoloCnt >= 2) return true;
+      }
+      return false;
     }
 
     function shortlist(board, ctx, opt, remain) {
       var base = evaluate(board, ctx, opt);
       var baseActive = opt && opt.flexMode ? countActiveNonSolo(board, ctx) : 0;
+      var flexGoal = (opt && opt.flexGoal) || (ctx && Number(ctx.targetTraitCount)) || 0;
       var sys = ctx && ctx.system;
       var rows = [];
-      var units = legal(board, ctx, remain).filter(function (unit) { return admissible(unit, board, ctx); });
+      var units = legal(board, ctx, remain).filter(function (unit) { return admissible(unit, board, ctx, opt); });
       for (var i = 0; i < units.length; i++) {
         var unit = units[i];
         var trial = board.concat([{ id: unit.id, star: 1 }]);
@@ -1448,17 +1516,42 @@ var TFT = (function () {
           sysDelta = aff.score * 2.4;
         }
         if (opt && opt.flexMode) {
-          var activeGain = countActiveNonSolo(trial, ctx) - baseActive;
-          if (activeGain > 0) sysDelta += activeGain * 14;
+          var afterActive = countActiveNonSolo(trial, ctx);
+          var activeGain = afterActive - baseActive;
+          var needMore = !flexGoal || baseActive < flexGoal;
+          if (activeGain > 0) {
+            sysDelta += activeGain * (needMore ? 26 : 12);
+          }
+          // Reward setting up 1-away pairs on unactivated 2-piece traits when >= 2 slots remain,
+          // and dampen over-stacking already-active traits while still chasing active trait count.
+          var setupPairs = 0;
+          var pureOverstack = activeGain <= 0;
+          for (var ti = 0; ti < unit.traits.length; ti++) {
+            var tr = traitById[unit.traits[ti]];
+            if (!tr || tr.kind === "solo") continue;
+            var minNeed = minActiveNeedOf(tr, ctx);
+            var c0 = traitCount(tr, board, ctx).total;
+            if (c0 < minNeed) {
+              pureOverstack = false;
+              if (remain >= 2 && minNeed - (c0 + 1) === 1) setupPairs += 1;
+            } else if (ctx && ctx.traitTargets && Number(ctx.traitTargets[tr.id]) > c0) {
+              pureOverstack = false;
+            }
+          }
+          if (needMore && setupPairs > 0) sysDelta += setupPairs * 6.5;
+          if (needMore && flexGoal > 0 && pureOverstack) sysDelta -= 10;
         }
         if (opt && opt.highCostFocus && unit.cost >= 4) {
           sysDelta += 10;
         }
+        var flexStanding = (opt && opt.flexMode && flexGoal > 0)
+          ? Math.min(countActiveNonSolo(trial, ctx), flexGoal) * 32 + countActiveNonSolo(trial, ctx) * 8
+          : 0;
         rows.push({
           id: unit.id,
           delta: ev.total - base.total + fitDelta + sysDelta,
           trait: ev.traitPart - base.traitPart,
-          score: ev.total + sysDelta
+          score: ev.total + sysDelta + flexStanding
         });
       }
       rows.sort(function (a, b) { return b.delta - a.delta || (a.id < b.id ? -1 : 1); });
@@ -1603,6 +1696,7 @@ var TFT = (function () {
         itemTransfers: [],
         requiredStars: 1,
         requiredLevel: ctx.level,
+        activeTraitCount: countActiveNonSolo(board, ctx),
         traitChanges: traitChangesOf(start, board, ctx),
         reasons: reasons(start, board, ctx),
         traits: activeSummary(ev),
@@ -1627,8 +1721,90 @@ var TFT = (function () {
       return out;
     }
 
+    function traitComboTitle(activeCnt, goal) {
+      if (activeCnt >= goal) return "凑 " + activeCnt + " 羁绊组合";
+      return "多羁绊推进（激活 " + activeCnt + "/" + goal + "）";
+    }
+
+    // Builds multi-trait combination plans targeting `goal` distinct active non-solo traits
+    // within current level capacity (never confusing `goal` with a single trait's tier).
+    function buildTraitCountPlans(start, ctx, goal) {
+      var out = [];
+      var flexOpt = { flexMode: true, flexGoal: goal, beam: 10 };
+      if (room(start, ctx) <= 0) return out;
+
+      // 1. Exact minimum-adds solver at current level, then fill remaining slots for full board coverage
+      if (countActiveNonSolo(start, ctx) < goal) {
+        var task = track(start, ctx, {
+          targetTraitCount: goal,
+          traitTargets: ctx.traitTargets,
+          maxLevel: ctx.level,
+          requireBoardRelatedLocked: !ctx.disableBoardLockedFilter
+        });
+        var snap = task.step(14000);
+        var tPlans = (snap && snap.plans) || [];
+        for (var ti = 0; ti < tPlans.length && ti < 2; ti++) {
+          var tp = tPlans[ti];
+          var seedBoard = tp.board.map(copyEntry);
+          var seedAdds = tp.adds.map(function (a) { return typeof a === "string" ? a : a.id; });
+          if (room(seedBoard, ctx) > 0) {
+            var filledRest = fill(seedBoard, ctx, { flexMode: true, flexGoal: goal, beam: 6 });
+            if (filledRest && filledRest.adds.length) {
+              seedAdds = seedAdds.concat(filledRest.adds);
+            }
+          }
+          if (seedAdds.length) {
+            var mp = materialize(start, { adds: seedAdds, score: tp.score }, ctx, "");
+            mp.title = traitComboTitle(mp.activeTraitCount, goal);
+            mp.isTraitCountGoal = true;
+            out.push(mp);
+          }
+        }
+      }
+
+      // 2. Multi-trait web beam fill from current board
+      var direct = fill(start, ctx, flexOpt);
+      if (direct && direct.adds.length) {
+        var dp = materialize(start, direct, ctx, "");
+        dp.title = traitComboTitle(dp.activeTraitCount, goal);
+        dp.isTraitCountGoal = true;
+        out.push(dp);
+      }
+
+      // 3. On an empty board, also seed diverse multi-trait hubs (3-trait / instant-active unlocked units)
+      if (!start.length) {
+        var hubs = legal([], ctx, room([], ctx)).filter(function (u) {
+          if (isLocked(u)) return false;
+          var nonSolo = 0;
+          for (var i = 0; i < u.traits.length; i++) {
+            var tr = traitById[u.traits[i]];
+            if (tr && tr.kind !== "solo") nonSolo++;
+          }
+          return nonSolo >= 3 || activatesInstantNonSolo(u, [], ctx);
+        });
+        hubs.sort(function (a, b) { return b.traits.length - a.traits.length || b.cost - a.cost || (a.id < b.id ? -1 : 1); });
+        for (var hi = 0; hi < hubs.length && hi < 3; hi++) {
+          var hUnit = hubs[hi];
+          var hSeed = [{ id: hUnit.id, star: 1, mark: "", items: [] }];
+          var hFill = fill(hSeed, ctx, { flexMode: true, flexGoal: goal, beam: 6 });
+          var hAdds = [hUnit.id].concat(hFill.adds || []);
+          var hp = materialize([], { adds: hAdds, score: hFill.score }, ctx, "");
+          hp.title = traitComboTitle(hp.activeTraitCount, goal);
+          hp.isTraitCountGoal = true;
+          out.push(hp);
+        }
+      }
+
+      return dedupePlans(out);
+    }
+
     function openings(ctx) {
-      var plans = [];
+      var traitGoal = Number(ctx && ctx.targetTraitCount) || 0;
+      if (traitGoal > 0) {
+        var comboPlans = buildTraitCountPlans([], ctx, traitGoal);
+        if (comboPlans.length >= 2) return comboPlans.slice(0, 3);
+      }
+      var plans = traitGoal > 0 ? buildTraitCountPlans([], ctx, traitGoal) : [];
       var bands = data.traits.filter(function (t) { return t.kind === "band" && t.champions.length >= 3; });
       for (var i = 0; i < bands.length; i++) {
         var band = bands[i];
@@ -1724,7 +1900,9 @@ var TFT = (function () {
       var remain = room(kept, ctx);
       if (remain <= 0) return [];
       var sys = (ctx && ctx.system) || analyzeSystem(kept, ctx);
-      var rows = [], units = legal(kept, ctx, remain).filter(function (unit) { return admissible(unit, kept, ctx); });
+      var goal = Number(ctx && ctx.targetTraitCount) || 0;
+      var flexOpt = goal > (sys.activeNonSolo || 0) ? { flexMode: true, flexGoal: goal } : null;
+      var rows = [], units = legal(kept, ctx, remain).filter(function (unit) { return admissible(unit, kept, ctx, flexOpt); });
       for (var i = 0; i < units.length; i++) {
         var trial = kept.concat([{ id: units[i].id, star: 1, items: [] }]);
         var assessment = assessAction(kept, { type: "add", id: units[i].id, star: 1, candidateId: "add:" + units[i].id }, ctx);
@@ -1838,12 +2016,34 @@ var TFT = (function () {
       return top;
     }
 
-    // A swap must keep every active trait level and either raise cost or activate a higher breakpoint on the carry's native trait.
+    // A swap must keep every active trait level and either raise cost or activate a higher breakpoint on the carry's native trait,
+    // OR (when chasing targetTraitCount) strictly increase distinct active non-solo traits without cost downgrade or breaking explicit targets.
     function swapHelps(kept, index, innUnit, ctx) {
       var found = classify(kept, ctx), outId = kept[index].id, outUnit = byId[outId];
       var carryId = found.carry[0] ? found.carry[0].id : null, tankId = found.tank[0] ? found.tank[0].id : null;
       if (outId === carryId || outId === tankId) return false;
       var after = kept.map(function (e, idx) { return idx === index ? { id: innUnit.id, star: 1, items: e.items, mark: "" } : e; });
+      var countGoal = Number(ctx && ctx.targetTraitCount) || 0;
+      var beforeActive = countGoal > 0 ? countActiveNonSolo(kept, ctx) : 0;
+      if (countGoal > 0 && beforeActive < countGoal && innUnit.cost >= outUnit.cost) {
+        var afterActive = countActiveNonSolo(after, ctx);
+        if (afterActive > beforeActive) {
+          var targets = (ctx && ctx.traitTargets) || {};
+          var brokeTarget = false;
+          for (var k = 0; k < data.traits.length; k++) {
+            var ktr = data.traits[k];
+            if (ktr.kind === "solo") continue;
+            if (prismaticOn(ctx, ktr.id) && topBreakpointNeed(ktr, after, ctx) < topBreakpointNeed(ktr, kept, ctx)) {
+              brokeTarget = true; break;
+            }
+            var tNeed = Number(targets[ktr.id]) || 0;
+            if (tNeed > 0 && traitCount(ktr, after, ctx).total < Math.min(tNeed, traitCount(ktr, kept, ctx).total)) {
+              brokeTarget = true; break;
+            }
+          }
+          if (!brokeTarget) return true;
+        }
+      }
       for (var t = 0; t < data.traits.length; t++) {
         var trait = data.traits[t];
         if (trait.kind === "solo") continue;
@@ -1868,11 +2068,23 @@ var TFT = (function () {
       var inSystem = innAff.hitPrimary || innAff.sharedCount > 0;
       if (costDiff > 0 && inSystem) score += costDiff * 2.4;
       if (sharesCore(inn, [out]) && costDiff > 0) score += 2.6;
-      // Protect primary-trait contributors from being swapped out for non-primary splash units.
-      if (outAff.hitPrimary && !innAff.hitPrimary) score -= 4.5;
+      var countGoal = Number(ctx && ctx.targetTraitCount) || 0;
+      var beforeActive = countGoal > 0 ? countActiveNonSolo(kept, ctx) : 0;
+      var netActive = 0;
+      if (countGoal > 0) {
+        var afterTrial = kept.map(function (e, idx) { return idx === i ? { id: inn.id, star: 1, items: e.items, mark: "" } : e; });
+        netActive = countActiveNonSolo(afterTrial, ctx) - beforeActive;
+        if (beforeActive < countGoal && netActive > 0) score += netActive * 9.5;
+        else if (netActive < 0) score += netActive * 10.0;
+      }
+      // Protect primary-trait contributors from being swapped out for non-primary splash units (unless advancing trait-count goal).
+      if (outAff.hitPrimary && !innAff.hitPrimary && !(countGoal > 0 && beforeActive < countGoal && netActive > 0)) score -= 4.5;
       var tag = "";
       var tier = innAff.tier;
-      if (innAff.hitPrimary && costDiff > 0) {
+      if (countGoal > 0 && beforeActive < countGoal && netActive > 0) {
+        tag = "凑羁绊 +" + netActive;
+        tier = "bridge";
+      } else if (innAff.hitPrimary && costDiff > 0) {
         tag = "体系内升级";
         tier = "upgrade";
       } else if (innAff.tag) {
@@ -1946,7 +2158,8 @@ var TFT = (function () {
         for (var u = 0; u < units.length; u++) {
           var inn = units[u];
           var standalone5 = highLvl5 && inn.cost >= 5 && !isLocked(inn) && outUnit.cost <= 3;
-          if (!standalone5 && !sharesCore(inn, kept) && !sharesCore(inn, [outgoing])) continue;
+          var chasingGoal = (Number(ctx && ctx.targetTraitCount) || 0) > (sys.activeNonSolo || 0);
+          if (!standalone5 && !sharesCore(inn, kept) && !sharesCore(inn, [outgoing]) && !(chasingGoal && activatesInstantNonSolo(inn, without, ctx))) continue;
           var rep = replacement(kept, i, inn, 1, ctx);
           if (!rep) continue;
           var candidateId = "fullSwap:" + outgoing.id + ">" + inn.id;
@@ -2027,6 +2240,8 @@ var TFT = (function () {
           // Only handle actual vertical/tier drops here (no-drop swaps belong to Tier 0 fullSwaps).
           if (blockedByQuest || !dropped.length || primaryDeactivated) continue;
           if (dropped.length > 2 || deactivated > 1) continue;
+          if ((Number(ctx && ctx.targetTraitCount) || 0) > 0 &&
+              countActiveNonSolo(rep.board, ctx) < Math.min(countActiveNonSolo(kept, ctx), Number(ctx.targetTraitCount))) continue;
           // At least one dropped trait must remain active (e.g., 7->5 or 6->4 or 5->3), or a 1/2-cost is replaced by a 5-cost activating a new trait.
           var keptVerticalActive = dropped.some(function (d) { return d.afterTop > 0; });
           if (!keptVerticalActive && !(outUnit.cost <= 2 && activatedNew > 0)) continue;
@@ -2253,20 +2468,28 @@ var TFT = (function () {
       var sys = analyzeSystem(kept, ctx);
       ctx.system = sys;
       var current = evaluate(owned, ctx, null);
+      var traitCountGoal = Number(ctx.targetTraitCount) || 0;
+      var baseActiveNonSolo = countActiveNonSolo(kept, ctx);
       var plans = [];
       if (!owned.length) {
         plans = openings(ctx);
       } else if (room(kept, ctx) > 0) {
+        if (traitCountGoal > 0 && baseActiveNonSolo < traitCountGoal) {
+          plans = buildTraitCountPlans(kept, ctx, traitCountGoal);
+        }
         var commits = committedTraits(kept, ctx);
         var p0 = sys.primaryTraits[0] || (commits[0] ? { id: commits[0].trait.id, name: commits[0].trait.name } : null);
         var p1 = sys.primaryTraits[1] || (commits[1] && (!p0 || commits[1].trait.id !== p0.id) ? { id: commits[1].trait.id, name: commits[1].trait.name } : null);
         var specs = [];
-        if (sys.archetype === "vertical" && p0) {
+        if (traitCountGoal > 0 && baseActiveNonSolo < traitCountGoal) {
+          if (p0) specs.push({ flexMode: true, flexGoal: traitCountGoal, focus: p0.id, focusMul: 1.25, beam: 7, title: "兼顾「" + p0.name + "」凑羁绊" });
+          if (p1) specs.push({ flexMode: true, flexGoal: traitCountGoal, focus: p1.id, focusMul: 1.25, beam: 6, title: "兼顾「" + p1.name + "」凑羁绊" });
+        } else if (sys.archetype === "vertical" && p0) {
           specs.push({ focus: p0.id, focusMul: 2.15, beam: 7, title: "垂直「" + p0.name + "」" });
           specs.push({ beam: 8 });
           if (p1) specs.push({ focus: p1.id, focusMul: 1.75, beam: 5, title: "兼顾「" + p1.name + "」" });
         } else if (sys.archetype === "flex_web") {
-          specs.push({ flexMode: true, beam: 8, title: "拼多多多羁绊" });
+          specs.push({ flexMode: true, flexGoal: traitCountGoal || 0, beam: 8, title: traitCountGoal > 0 ? "凑 " + traitCountGoal + " 羁绊组合" : "拼多多多羁绊" });
           if (p0) specs.push({ focus: p0.id, focusMul: 1.85, beam: 6, title: "顺着「" + p0.name + "」" });
           if (p1) specs.push({ focus: p1.id, focusMul: 1.7, beam: 5, title: "转「" + p1.name + "」" });
         } else if (sys.archetype === "reroll") {
@@ -2283,7 +2506,11 @@ var TFT = (function () {
         for (var s = 0; s < specs.length; s++) {
           var filled = fill(kept, ctx, specs[s]);
           if (!filled.adds.length) continue;
-          plans.push(materialize(kept, filled, ctx, specs[s].title));
+          var mPlan = materialize(kept, filled, ctx, specs[s].title);
+          if (traitCountGoal > 0 && specs[s].flexMode && !specs[s].focus) {
+            mPlan.title = traitComboTitle(mPlan.activeTraitCount, traitCountGoal);
+          }
+          plans.push(mPlan);
         }
         plans = dedupePlans(plans);
       }
@@ -2348,6 +2575,9 @@ var TFT = (function () {
       if (engine) plans.push(engine);
       plans = dedupePlans(plans);
       plans.forEach(function (plan) {
+        if (plan.activeTraitCount == null) {
+          plan.activeTraitCount = countActiveNonSolo(plan.board, ctx);
+        }
         if (!plan.assessment) {
           var additions = (plan.adds || []).map(function (a) { return a.id; }).sort().join("+");
           plan.assessment = assessAction(kept, { type: "plan", afterBoard: plan.board, candidateId: "plan:" + additions + ":" + plan.title }, ctx);
@@ -2356,7 +2586,7 @@ var TFT = (function () {
       });
       plans = orderPlanRows(plans.filter(function (plan) {
         return plan.assessment.status !== "blocked" && plan.assessment.status !== "not_recommended" && !isNegativeAssessment(plan.assessment);
-      })).slice(0, 3);
+      }), ctx).slice(0, 3);
       var warnings = norm.warnings.slice();
       if (fitted.dropped.length) {
         warnings.unshift("人口超过 " + capacity(owned, ctx) + "，建议先下场 " + fitted.dropped.map(function (e) { return byId[e.id].display; }).join("、"));

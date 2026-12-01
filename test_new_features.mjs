@@ -646,6 +646,101 @@ test("board: reset clears targetTraitCount and extraSlots cleanly", () => {
   assert.deepEqual(plain(r.state.traitTargets), {});
 });
 
+test("engine: targetTraitCount=8 builds 8+ distinct non-solo trait combos (never single-trait tier 8) and excludes solo/unrelated-locked traits", () => {
+  const countDistinctNonSolo = (board) => {
+    const ev = game.evaluate(board, { level: 8, emblems: {}, prismatic: {} }, null);
+    return ev.traits.filter((t) => t.best && t.best.style > 0 && t.kind !== "solo").length;
+  };
+  const maxSingleTraitCount = (board) => {
+    const ev = game.evaluate(board, { level: 8, emblems: {}, prismatic: {} }, null);
+    return ev.traits.filter((t) => t.kind !== "solo").reduce((m, t) => Math.max(m, t.count), 0);
+  };
+
+  // 1. Empty board Lv8 with targetTraitCount=8 -> recommends 8+ active non-solo trait combo, not vertical 6/7/8 band
+  const recEmpty = game.recommend([], { level: 8, targetTraitCount: 8, allowLocked: true });
+  assert.equal(recEmpty.system.archetype, "flex_web", "empty board with targetTraitCount=8 uses flex_web");
+  assert.ok(recEmpty.plans.length > 0, "returns opening combo plans");
+  assert.ok(countDistinctNonSolo(recEmpty.plans[0].board) >= 8, "top empty-board plan activates >= 8 non-solo traits: " + recEmpty.plans[0].traits.join(", "));
+  assert.ok(maxSingleTraitCount(recEmpty.plans[0].board) < 6, "does not confuse goal=8 with single-trait tier 6/7/8");
+
+  // 2. Partial 4/8 board (previously stacked Ionic Spark 7 with only 3 active traits) -> now hits >= 8 active non-solo traits
+  const partialBoard = [
+    { id: "DA_Elise19", star: 2, items: [] },
+    { id: "DA_Yunara19", star: 2, items: [] },
+    { id: "DA_Annie19", star: 2, items: [] },
+    { id: "DA_Braum19", star: 2, items: [] }
+  ];
+  const recPartial = game.recommend(partialBoard, { level: 8, targetTraitCount: 8, allowLocked: true });
+  assert.equal(recPartial.system.archetype, "flex_web");
+  assert.ok(recPartial.plans.length > 0, "returns partial-board combo plans");
+  assert.ok(countDistinctNonSolo(recPartial.plans[0].board) >= 8, "top partial-board plan activates >= 8 non-solo traits: " + recPartial.plans[0].traits.join(", "));
+  assert.ok(recPartial.next.length > 0 && String(recPartial.next[0].systemTag || "").includes("凑羁绊"), "top nextBuy prioritizes multi-trait activation");
+
+  // 3. Empty-board track() with requireBoardRelatedLocked excludes quest-locked units and ignores solo traits for goal count
+  const emptyTrack = game.track([], { level: 8, allowLocked: true }, { targetTraitCount: 8, maxLevel: 8, requireBoardRelatedLocked: true });
+  let snap = emptyTrack.step(40000);
+  while (!snap.done) snap = emptyTrack.step(40000);
+  assert.ok(snap.plans.length > 0, "empty-board ladder finds 8-trait plan");
+  for (const p of snap.plans) {
+    assert.ok(countDistinctNonSolo(p.board) >= 8, "ladder plan counts >= 8 distinct non-solo traits (solo excluded)");
+    for (const a of p.adds) {
+      assert.equal(!!game.unlockInfo(game.byId[a.id]), false, "empty-board ladder excludes quest-locked unit: " + a.id);
+    }
+  }
+});
+
+test("reorg-planner + swaps: targetTraitCount=8 reorganizes full 8/8 board to 8 active non-solo traits while preserving core", () => {
+  const fullBoard = [
+    { id: "DA_Elise19", star: 2, items: ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
+    { id: "DA_Yunara19", star: 2, items: ["DA_GuinsoosRageblade", "DA_InfinityEdge"] },
+    { id: "DA_Annie19", star: 2, items: [] },
+    { id: "DA_Lux19", star: 2, items: [] },
+    { id: "DA_Olaf19", star: 1, items: [] },
+    { id: "DA_Kayn19", star: 1, items: [] },
+    { id: "DA_Braum19", star: 1, items: [] },
+    { id: "DA_Bard19", star: 1, items: [] }
+  ];
+
+  // Standalone targetTraitCount=8 reorganization
+  const reorg = planBoardReorg(
+    fullBoard,
+    { level: 8, allowLocked: true, focusId: "DA_Yunara19" },
+    game,
+    { targetTraitCount: 8 }
+  );
+  assert.equal(reorg.status, "ok", "finds Lv8 reorganization for 8 active traits");
+  assert.ok(reorg.plans.length >= 1, "returns >= 1 reorg plan");
+  const top = reorg.plans[0];
+  assert.ok(top.slots <= 8 && top.activeTraits >= 8, "fits Lv8 cap and reaches >= 8 active non-solo traits");
+  const keptSet = new Set(top.board.map((e) => e.id));
+  assert.ok(keptSet.has("DA_Yunara19") && keptSet.has("DA_Elise19"), "preserves itemized 2* carry & tank");
+
+  // Combined traitTargets + targetTraitCount
+  const combo = planBoardReorg(
+    fullBoard,
+    { level: 8, allowLocked: true },
+    game,
+    { traitTargets: { DA_Jazz19: 2 }, targetTraitCount: 8 }
+  );
+  assert.equal(combo.status, "ok");
+  const evCombo = game.evaluate(combo.plans[0].board, { level: 8, emblems: {}, prismatic: {} }, null);
+  const jazz = evCombo.traits.find((t) => t.id === "DA_Jazz19");
+  assert.ok(jazz && jazz.count >= 2 && combo.plans[0].activeTraits >= 8, "satisfies both Jazz 2 and 8 active non-solo traits");
+
+  // Already-met when active traits >= targetTraitCount
+  const met = planBoardReorg(fullBoard, { level: 8, allowLocked: true }, game, { targetTraitCount: 2 });
+  assert.equal(met.status, "already-met");
+
+  // Full-board recommend() swaps boost active trait count without cost downgrades or negative scores
+  const recFull = game.recommend(fullBoard, { level: 8, targetTraitCount: 8, allowLocked: true });
+  assert.ok(recFull.swaps.length > 0, "offers full-board swaps toward 8-trait goal");
+  assert.ok(String(recFull.swaps[0].systemTag || "").includes("凑羁绊"), "top swap advances trait-count goal: " + recFull.swaps[0].systemTag);
+  for (const s of recFull.swaps) {
+    assert.ok(game.byId[s.inn].cost >= game.byId[s.out].cost, "no cost downgrade swap");
+    assert.ok(s.assessment && s.assessment.score.mid >= 0, "no negative assessment swap");
+  }
+});
+
 test("engine: classify() continuous carryRank picks 5-cost Taliyah over 1-cost Zoe on 1* Lv10 Ocean Song board", () => {
   const board = [
     "DA_Zoe19", "DA_Ashe19", "DA_Zac19", "DA_Rell19", "DA_Renekton19",

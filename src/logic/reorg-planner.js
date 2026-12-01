@@ -509,17 +509,41 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
         const splitBanned = Object.assign({}, safeCtx.bannedIds || {});
         for (const rm of removedMeta) splitBanned[rm.entry.id] = true;
         const splitCtx = Object.assign({}, lvlCtx, { bannedIds: splitBanned });
-        const stepCap = remSlots <= 2 ? 1200 : 3200;
-        const budget = Math.max(600, Math.min(stepCap, NODE_LIMIT - nodes));
+        const stepCap = removedMeta.length === 0
+          ? 24000
+          : (remSlots <= 2 ? 1600 : (remSlots <= 4 ? 4800 : 8000));
+        const maxBudget = Math.max(800, Math.min(stepCap, NODE_LIMIT - nodes));
+        const wantPlans = removedMeta.length === 0 ? maxPlans : 1;
         const task = game.track(keptBoard, splitCtx, {
           targetTraitCount: countGoal,
           traitTargets: rawTargets,
           maxLevel: level,
           requireBoardRelatedLocked: requireBoardLocked
         });
-        const snap = task.step(budget);
-        nodes += (snap && snap.visited) ? snap.visited : 1;
-        const foundPlans = (snap && snap.plans) || [];
+        let snap = null;
+        let usedHere = 0;
+        const chunk = Math.min(2400, maxBudget);
+        while (usedHere < maxBudget) {
+          const prevVisited = (snap && snap.visited) ? snap.visited : 0;
+          snap = task.step(Math.min(chunk, maxBudget - usedHere));
+          const curVisited = (snap && snap.visited) ? snap.visited : prevVisited + 1;
+          usedHere += Math.max(1, curVisited - prevVisited);
+          if (!snap || snap.done || (snap.plans && snap.plans.length >= wantPlans)) break;
+        }
+        nodes += usedHere;
+        let foundPlans = (snap && snap.plans) || [];
+        if (!foundPlans.length && keptBoard.length === 0 && typeof game.recommend === "function") {
+          const recEmpty = game.recommend([], Object.assign({}, splitCtx, {
+            targetTraitCount: countGoal,
+            traitTargets: rawTargets
+          }));
+          foundPlans = ((recEmpty && recEmpty.plans) || []).filter((p) => {
+            if ((p.activeTraitCount || 0) < countGoal) return false;
+            if (!targets.length) return true;
+            const pCounts = countTraitsForBoard(p.board || [], splitCtx, game);
+            return targets.every((t) => (pCounts[t.id] || 0) >= t.need);
+          });
+        }
         for (const tp of foundPlans) {
           const addUnits = (tp.adds || [])
             .map((a) => game.byId[typeof a === "string" ? a : a.id])
@@ -698,7 +722,7 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
     for (let r = 0; r <= maxRem; r++) {
       enumRemovals(r, 0);
       // Once we found plans at removal count r, stop expanding deeper removal counts when chasing trait-count goal (or after r+1 for traitTargets)
-      if (results.length >= maxPlans && r >= 1) {
+      if (results.length >= maxPlans && (countGoal > 0 || r >= 1)) {
         const minRemFound = Math.min(...results.map((p) => p.removes.length));
         if (countGoal > 0 ? r >= minRemFound : r >= minRemFound + 1) break;
       }

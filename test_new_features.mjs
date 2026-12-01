@@ -731,6 +731,16 @@ test("reorg-planner + swaps: targetTraitCount=8 reorganizes full 8/8 board to 8 
   const met = planBoardReorg(fullBoard, { level: 8, allowLocked: true }, game, { targetTraitCount: 2 });
   assert.equal(met.status, "already-met");
 
+  // Partial 4/9 Lv9 board & empty Lv8 board also solve cleanly with zero-removal adds (regression for r=0 step budget)
+  const partialLv9 = planBoardReorg(fullBoard.slice(0, 4), { level: 9, allowLocked: true }, game, { targetTraitCount: 8 });
+  assert.equal(partialLv9.status, "ok", "Lv9 partial board finds zero-removal 8-trait plan");
+  assert.equal(partialLv9.plans[0].removes.length, 0);
+  assert.ok(partialLv9.plans[0].activeTraits >= 8);
+
+  const emptyLv8 = planBoardReorg([], { level: 8, allowLocked: true }, game, { targetTraitCount: 8 });
+  assert.equal(emptyLv8.status, "ok", "Lv8 empty board finds 8-trait plan in reorg view");
+  assert.ok(emptyLv8.plans[0].activeTraits >= 8);
+
   // Full-board recommend() swaps boost active trait count without cost downgrades or negative scores
   const recFull = game.recommend(fullBoard, { level: 8, targetTraitCount: 8, allowLocked: true });
   assert.ok(recFull.swaps.length > 0, "offers full-board swaps toward 8-trait goal");

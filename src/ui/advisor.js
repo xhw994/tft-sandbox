@@ -608,9 +608,24 @@ export function mountAdvisor(store) {
 
   function renderStarUpsSection(ctx) {
     const { game, rec, state } = ctx;
-    const onBoardIds = new Set((state.board || []).map((e) => e.id));
+    const board = state.board || [];
+    const onBoardIds = new Set(board.map((e) => e.id));
     const rows = ((rec && Array.isArray(rec.starUps)) ? rec.starUps : []).filter((s) => s && onBoardIds.has(s.id));
-    if (!rows.length) return "";
+    const oneStarCount = board.reduce((n, e) => n + (e && e.star === 1 ? 1 : 0), 0);
+    if (!rows.length && oneStarCount <= 0) return "";
+
+    const starAllBtn = oneStarCount > 0
+      ? `<button type="button" class="btn xs" data-star-all-two="1" title="将场上 ${oneStarCount} 张 1★ 弈子全部升至 2★">全升2★</button>`
+      : "";
+
+    if (!rows.length) {
+      return (
+        `<section class="adv-sec">` +
+        `<div class="adv-sec-head"><span>升星优先 · ${oneStarCount} 张 1★</span>${starAllBtn}</div>` +
+        `</section>`
+      );
+    }
+
     const html = rows.map((s) => {
       const u = unitById(game, s.id);
       const name = u ? (u.display || u.name) : store.unitName(s.id);
@@ -632,7 +647,7 @@ export function mountAdvisor(store) {
 
     return (
       `<section class="adv-sec">` +
-      `<div class="adv-sec-head"><span>升星优先</span></div>` +
+      `<div class="adv-sec-head"><span>升星优先</span>${starAllBtn}</div>` +
       `<div class="action-list">${html}</div>` +
       `</section>`
     );
@@ -1028,7 +1043,7 @@ export function mountAdvisor(store) {
       ui.emblemPromptDismissed ? 1 : 0,
       state.targetTraitCount || 0,
       state.trackerMaxLevel || 10,
-      (state.board || []).length,
+      (state.board || []).map((e) => `${e.id}:${e.star}`).join(","),
       (state.looseItems || []).length,
       state.level || 8,
       state.extraSlots || 0,
@@ -1132,6 +1147,10 @@ export function mountAdvisor(store) {
       }
       if ((el = t.closest("[data-star-up]"))) {
         store.act({ type: "star-up", id: el.getAttribute("data-star-up") });
+        return;
+      }
+      if (t.closest("[data-star-all-two]")) {
+        store.starAllToTwo();
         return;
       }
       if ((el = t.closest("[data-preview-kind]"))) {

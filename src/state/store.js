@@ -65,6 +65,7 @@ const ANALYSIS_ACTIONS = new Set([
   "add-unit",
   "star-up",
   "set-star",
+  "star-all-two",
   "set-mark",
   "context-unit",
   "equip-item",
@@ -900,6 +901,10 @@ export function createStore() {
       return mask;
     }
 
+    if (t === "star-all-two") {
+      return DIRTY_BOARD | DIRTY_INSPECTOR | DIRTY_TRAITS | DIRTY_EQUIP | DIRTY_RECS;
+    }
+
     if (t === "set-mark") return DIRTY_BOARD | DIRTY_INSPECTOR;
 
     if (t === "equip-item" || t === "unequip-item" || t === "add-loose" || t === "delete-loose" || t === "unequip-to-loose" || t === "craft-loose") {
@@ -948,6 +953,16 @@ export function createStore() {
       entry.items.splice(action.index, 1);
       next.looseItems.push(action.itemId);
       return { state: next, changed: true, error: null };
+    }
+    if (action.type === "star-all-two") {
+      let changed = false;
+      next.board.forEach((e) => {
+        if (e && e.star === 1) {
+          e.star = 2;
+          changed = true;
+        }
+      });
+      return { state: changed ? next : prev, changed, error: null };
     }
     return null;
   }
@@ -1074,7 +1089,7 @@ export function createStore() {
     if (action.type === "add-loose" || action.type === "delete-loose" || action.type === "craft-loose" || action.type === "equip-item" ||
         action.type === "unequip-item" || action.type === "unequip-to-loose" ||
         action.type === "add-unit" || action.type === "remove-unit" || action.type === "context-unit" ||
-        action.type === "apply-plan" || action.type === "reset") {
+        action.type === "star-all-two" || action.type === "apply-plan" || action.type === "reset") {
       analysis.loosePlan = computeQuickLoosePlan();
     }
 
@@ -1249,6 +1264,11 @@ export function createStore() {
       }
     }
     return null;
+  }
+
+  function starAllToTwo() {
+    if (!game || !state.board.some((e) => e && e.star === 1)) return false;
+    return act({ type: "star-all-two" });
   }
 
   function addFirstFree(unitId) {
@@ -1736,6 +1756,7 @@ export function createStore() {
     togglePreview,
     applyPreview,
     applyPlan,
+    starAllToTwo,
     addFirstFree,
     addLooseItem,
     craftLoose,

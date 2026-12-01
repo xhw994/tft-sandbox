@@ -206,6 +206,13 @@ var TFTBoard = (function () {
     return null;
   }
 
+  function starAllTwo(next) {
+    for (var i = 0; i < next.board.length; i++) {
+      if (next.board[i].star === 1) next.board[i].star = 2;
+    }
+    return null;
+  }
+
   function setMark(next, a) {
     var i = indexOf(next.board, a.id);
     if (i < 0) return "unit not on board";
@@ -362,6 +369,7 @@ var TFTBoard = (function () {
     "move-unit": moveUnit,
     "star-up": starUp,
     "set-star": setStar,
+    "star-all-two": starAllTwo,
     "set-mark": setMark,
     "context-unit": contextUnit,
     "unequip-item": unequipItem,

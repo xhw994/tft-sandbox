@@ -419,6 +419,21 @@
     color: var(--text-muted);
     padding: 4px 0;
   }
+  .insp-idle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .insp-idle .insp-empty {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .insp-idle .btn {
+    flex-shrink: 0;
+  }
   .insp-row {
     display: flex;
     align-items: center;

@@ -223,6 +223,30 @@ test("star and mark validation; star-up caps at 3", () => {
   if (at(s, "ana").mark !== "carry") throw new Error("mark");
 });
 
+test("star-all-two upgrades all 1-star units atomically, preserves 2/3-star & metadata, no-ops when >=2-star", () => {
+  const emptyRes = act(fresh(), { type: "star-all-two" });
+  if (emptyRes.error || emptyRes.changed) throw new Error("empty board should be no-op");
+
+  let s = put(put(put(put(fresh(), "ana", 0, 0), "bo", 0, 1), "cy", 3, 0), "dee", 3, 6);
+  s = must(s, { type: "set-star", id: "bo", star: 2 });
+  s = must(s, { type: "set-star", id: "cy", star: 3 });
+  s = must(s, { type: "set-mark", id: "ana", mark: "tank" });
+  s = equip(s, "dee", "bow");
+  const beforeSnap = json(s);
+
+  const up = act(s, { type: "star-all-two" });
+  if (up.error || !up.changed) throw new Error("star-all-two should report changed:true");
+  if (json(s) !== beforeSnap) throw new Error("input state must not mutate");
+  if (at(up.state, "ana").star !== 2 || at(up.state, "dee").star !== 2) throw new Error("1-star units upgraded to 2-star");
+  if (at(up.state, "bo").star !== 2 || at(up.state, "cy").star !== 3) throw new Error("2-star and 3-star units preserved");
+  if (at(up.state, "ana").mark !== "tank" || json(at(up.state, "dee").items) !== json(["bow"])) throw new Error("marks and items preserved");
+  if (up.state.focusId !== "dee") throw new Error("focusId preserved");
+
+  const noop = act(up.state, { type: "star-all-two" });
+  if (noop.error || noop.changed) throw new Error("all >=2-star should return changed:false");
+  eq(noop.state, up.state, "no-op keeps identical state");
+});
+
 test("apply-plan replaces atomically, fills positions, sets level", () => {
   const plan = {
     board: [

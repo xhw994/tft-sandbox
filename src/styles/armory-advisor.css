@@ -394,6 +394,10 @@
     letter-spacing: 0.05em;
     color: var(--text-secondary);
   }
+  .adv-sec-head .btn {
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
   .advisor-empty {
     padding: 18px 12px;
     border-radius: var(--r-lg);

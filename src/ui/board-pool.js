@@ -202,6 +202,11 @@ export function mountBoardPool(store) {
       const t = e.target;
       if (!t || !t.closest) return;
 
+      const starAllBtn = t.closest("[data-insp-star-all]");
+      if (starAllBtn) {
+        store.starAllToTwo();
+        return;
+      }
       const starBtn = t.closest("[data-insp-star]");
       if (starBtn) {
         store.act({ type: "set-star", id: starBtn.dataset.unit, star: Number(starBtn.dataset.inspStar) });
@@ -508,12 +513,22 @@ export function mountBoardPool(store) {
     const ui = store.getUI();
     if (!game) return;
 
+    const oneStarCount = state.board.reduce((n, x) => n + (x && x.star === 1 ? 1 : 0), 0);
     const e = ui.selected ? state.board.find((x) => x.id === ui.selected) : null;
     if (!e || !game.byId[e.id]) {
-      if (prevInspectorKey === "empty") return;
-      prevInspectorKey = "empty";
-      inspectorEl.innerHTML =
-        '<div class="insp-empty">单击棋子选中 · 双击升星 · 右键卸装/降星/移出 · 拖拽换位或穿装 · 快捷键 1/2/3 切星 · Del 移出</div>';
+      const emptyKey = "empty:" + oneStarCount;
+      if (prevInspectorKey === emptyKey) return;
+      prevInspectorKey = emptyKey;
+      if (oneStarCount > 0) {
+        inspectorEl.innerHTML =
+          '<div class="insp-idle">' +
+            '<div class="insp-empty">单击棋子选中 · 双击升星 · 右键卸装/降星/移出 · 拖拽换位或穿装 · 快捷键 1/2/3 切星 · Del 移出</div>' +
+            '<button type="button" class="btn xs" data-insp-star-all="1" title="将场上 ' + oneStarCount + ' 张 1★ 弈子全部升至 2★">全升2★</button>' +
+          "</div>";
+      } else {
+        inspectorEl.innerHTML =
+          '<div class="insp-empty">单击棋子选中 · 双击升星 · 右键卸装/降星/移出 · 拖拽换位或穿装 · 快捷键 1/2/3 切星 · Del 移出</div>';
+      }
       return;
     }
 
@@ -523,7 +538,7 @@ export function mountBoardPool(store) {
     const focused = state.focusId === e.id;
     const role = store.roleLabel(e.id, e.mark);
     const items = Array.isArray(e.items) ? e.items : [];
-    const key = [e.id, e.star, e.mark || "", role, pos.row, pos.col, focused ? 1 : 0, items.join(",")].join("|");
+    const key = [e.id, e.star, e.mark || "", role, pos.row, pos.col, focused ? 1 : 0, oneStarCount, items.join(",")].join("|");
     if (key === prevInspectorKey) return;
     prevInspectorKey = key;
 
@@ -572,6 +587,7 @@ export function mountBoardPool(store) {
       '<div class="insp-row">' +
         '<div class="insp-items" data-drop="inspector">' + itemSlotsHtml + "</div>" +
         '<div class="insp-controls">' +
+          (oneStarCount > 0 ? '<button type="button" class="btn sm" data-insp-star-all="1" title="将场上 ' + oneStarCount + ' 张 1★ 弈子全部升至 2★">全升2★</button>' : "") +
           '<button type="button" class="btn sm ghost danger" data-unit="' + esc(e.id) + '" data-insp-remove="1">移除</button>' +
         "</div>" +
       "</div>";

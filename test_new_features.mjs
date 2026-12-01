@@ -755,6 +755,67 @@ test("store: Undo/Redo stack tracks edits, reset, and share-code import cleanly"
   assert.equal(store.getState().board.length, 0);
 });
 
+test("store: starAllToTwo upgrades all 1* units atomically, preserves 2*/3*, no-ops when >=2*, and undoes in single Ctrl+Z", () => {
+  globalThis.SET19 = data;
+  globalThis.TFT = sandbox.TFT;
+  globalThis.TFTBoard = sandbox.TFTBoard;
+  globalThis.TFTAssess = sandbox.TFTAssess;
+
+  const store = createStore();
+  store.init();
+  store.resetAll();
+
+  // Empty board -> no-op
+  assert.equal(store.starAllToTwo(), false);
+
+  store.addFirstFree("DA_Nunu19");
+  store.addFirstFree("DA_Alune19");
+  store.addFirstFree("DA_DrMundo19");
+  store.addFirstFree("DA_Nidalee19");
+  store.act({ type: "set-star", id: "DA_Alune19", star: 2 });
+  store.act({ type: "set-star", id: "DA_Nunu19", star: 3 });
+
+  const starsOf = () => Object.fromEntries(store.getState().board.map((e) => [e.id, e.star]));
+  assert.deepEqual(starsOf(), {
+    DA_Nunu19: 3,
+    DA_Alune19: 2,
+    DA_DrMundo19: 1,
+    DA_Nidalee19: 1
+  });
+
+  // One-click upgrades all 1* units to 2* while keeping 2* and 3* untouched
+  assert.equal(store.starAllToTwo(), true);
+  assert.deepEqual(starsOf(), {
+    DA_Nunu19: 3,
+    DA_Alune19: 2,
+    DA_DrMundo19: 2,
+    DA_Nidalee19: 2
+  });
+
+  // Calling again when all units >= 2* is a no-op and does NOT push a duplicate undo frame
+  assert.equal(store.starAllToTwo(), false);
+  const directNoop = store.act({ type: "star-all-two" });
+  assert.equal(directNoop, true);
+
+  // Single Ctrl+Z undo restores both DrMundo and Nidalee back to 1* while preserving 2* Alune and 3* Nunu
+  assert.equal(store.undo(), true);
+  assert.deepEqual(starsOf(), {
+    DA_Nunu19: 3,
+    DA_Alune19: 2,
+    DA_DrMundo19: 1,
+    DA_Nidalee19: 1
+  });
+
+  // Redo re-applies the atomic 2* upgrade
+  assert.equal(store.redo(), true);
+  assert.deepEqual(starsOf(), {
+    DA_Nunu19: 3,
+    DA_Alune19: 2,
+    DA_DrMundo19: 2,
+    DA_Nidalee19: 2
+  });
+});
+
 test("store: addFirstFree auto-places non-drag adds into optimal lane hexes (back carry row 3, front tank row 0)", () => {
   globalThis.SET19 = data;
   globalThis.TFT = sandbox.TFT;

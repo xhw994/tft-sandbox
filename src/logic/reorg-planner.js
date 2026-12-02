@@ -444,15 +444,21 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
     const candHits = candMask.map((row) => row.reduce((a, b) => a + b, 0));
     const candLocked = addCands.map((u) => !!(typeof game.unlockInfo === "function" ? game.unlockInfo(u) : u.unlock));
 
-    // Order candidates: more target traits first, unlocked before locked, synergy with board, cheaper/rollable first
+    // Order candidates: more target traits first, unlocked before locked, synergy with board, high-cost cores at Lv8+ (non-reroll) or cheaper/rollable first
+    const preferHighCore = level >= 8 && (safeCtx.mode || "auto") !== "reroll";
     const order = addCands.map((_, i) => i).sort((a, b) => {
       if (candHits[b] !== candHits[a]) return candHits[b] - candHits[a];
       if (candLocked[a] !== candLocked[b]) return (candLocked[a] ? 1 : 0) - (candLocked[b] ? 1 : 0);
       const ovA = (addCands[a].traits || []).filter((tid) => boardTraitIds[tid]).length;
       const ovB = (addCands[b].traits || []).filter((tid) => boardTraitIds[tid]).length;
       if (ovB !== ovA) return ovB - ovA;
+      if (preferHighCore) {
+        const hiA = addCands[a].cost >= 4 ? 1 : 0;
+        const hiB = addCands[b].cost >= 4 ? 1 : 0;
+        if (hiB !== hiA) return hiB - hiA;
+      }
       return (game.rollPct(level, addCands[b].cost) - game.rollPct(level, addCands[a].cost)) ||
-        (addCands[a].cost - addCands[b].cost) ||
+        (preferHighCore ? (addCands[b].cost - addCands[a].cost) : (addCands[a].cost - addCands[b].cost)) ||
         String(addCands[a].id).localeCompare(String(addCands[b].id));
     });
 

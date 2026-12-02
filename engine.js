@@ -349,6 +349,7 @@ var TFT = (function () {
     function orderPlanRows(plans, ctx) {
       var ordered = orderedAssessmentRows(plans);
       var goal = (ctx && Number(ctx.targetTraitCount)) || 0;
+      var highCores = requiresHighCostCores(ctx);
       return ordered.slice().sort(function (a, b) {
         var ga = effectiveStatusGroup(a.assessment);
         var gb = effectiveStatusGroup(b.assessment);
@@ -358,8 +359,10 @@ var TFT = (function () {
           var bc = Math.min(b.activeTraitCount || 0, goal);
           if (ac !== bc) return bc - ac;
         }
-        var aRank = a.assessment.score.mid + modeledLoBonus(a.assessment) + (a.systemScore || 0) * 0.55 + (a.score || 0) * 0.06 + (goal > 0 ? (a.activeTraitCount || 0) * 1.5 : 0);
-        var bRank = b.assessment.score.mid + modeledLoBonus(b.assessment) + (b.systemScore || 0) * 0.55 + (b.score || 0) * 0.06 + (goal > 0 ? (b.activeTraitCount || 0) * 1.5 : 0);
+        var aCore = highCores && a.board && a.board.length >= 6 ? coreNeeds(a.board, ctx).satisfied * 8 : 0;
+        var bCore = highCores && b.board && b.board.length >= 6 ? coreNeeds(b.board, ctx).satisfied * 8 : 0;
+        var aRank = a.assessment.score.mid + modeledLoBonus(a.assessment) + (a.systemScore || 0) * 0.55 + (a.score || 0) * 0.06 + aCore + (goal > 0 ? (a.activeTraitCount || 0) * 1.5 : 0);
+        var bRank = b.assessment.score.mid + modeledLoBonus(b.assessment) + (b.systemScore || 0) * 0.55 + (b.score || 0) * 0.06 + bCore + (goal > 0 ? (b.activeTraitCount || 0) * 1.5 : 0);
         if (Math.abs(aRank - bRank) > 1e-6) return bRank - aRank;
         return String(a.assessment.candidateId).localeCompare(String(b.assessment.candidateId));
       });
@@ -936,6 +939,10 @@ var TFT = (function () {
         }
         if (!hasTank && isTankRole(unit) && (hitPrimary || activatedCount >= 1)) score += 2.6;
         if (!hasCarry && isCarryRole(unit) && (hitPrimary || activatedCount >= 1)) score += 2.2;
+        if (requiresHighCostCores(ctx)) {
+          if (!hasHighTank(board) && isTankRole(unit) && unit.cost >= 4 && (hitPrimary || activatedCount >= 1)) score += 2.0;
+          if (!hasHighCarry(board) && isCarryRole(unit) && unit.cost >= 4 && (hitPrimary || activatedCount >= 1)) score += 1.6;
+        }
       }
 
       // Soft penalty for locked units (consistent with trait ladder priority)
@@ -1024,6 +1031,60 @@ var TFT = (function () {
 
     function realTank(unit, ctx) {
       return isTankRole(unit);
+    }
+
+    function isHighTank(unit, entry) {
+      return !!unit && isTankRole(unit) && unit.cost >= 4 && (!entry || entry.mark !== "bot");
+    }
+
+    function isHighCarry(unit, entry) {
+      return !!unit && isCarryRole(unit) && unit.cost >= 4 && (!entry || entry.mark !== "bot");
+    }
+
+    function hasHighTank(board) {
+      for (var i = 0; i < board.length; i++) {
+        if (isHighTank(byId[board[i].id], board[i])) return true;
+      }
+      return false;
+    }
+
+    function hasHighCarry(board) {
+      for (var i = 0; i < board.length; i++) {
+        if (isHighCarry(byId[board[i].id], board[i])) return true;
+      }
+      return false;
+    }
+
+    function poolHasHighRole(ctx, role) {
+      var check = role === "tank" ? isTankRole : isCarryRole;
+      for (var i = 0; i < data.units.length; i++) {
+        var u = data.units[i];
+        if (!u || u.cost < 4 || !check(u)) continue;
+        if (isBanned(ctx, u.id)) continue;
+        if (!rollable(u, ctx)) continue;
+        if (!ctx.allowLocked && isLocked(u)) continue;
+        return true;
+      }
+      return false;
+    }
+
+    function requiresHighCostCores(ctx) {
+      return !!ctx && (ctx.mode || "auto") !== "reroll" && (ctx.level || 0) >= 8 && rollPct(ctx.level, 4) >= minRoll();
+    }
+
+    function coreNeeds(board, ctx) {
+      if (!requiresHighCostCores(ctx)) {
+        return { needTank: false, needCarry: false, missing: 0, satisfied: 2 };
+      }
+      var needTank = poolHasHighRole(ctx, "tank") && !hasHighTank(board);
+      var needCarry = poolHasHighRole(ctx, "carry") && !hasHighCarry(board);
+      var missing = (needTank ? 1 : 0) + (needCarry ? 1 : 0);
+      return {
+        needTank: needTank,
+        needCarry: needCarry,
+        missing: missing,
+        satisfied: 2 - missing
+      };
     }
     function carryScore(unit, star) {
       var weight = { marksman: 1.3, caster: 1.25, assassin: 1.2, fighter: 0.85, specialist: 0.75, tank: 0.2 }[unit.roleGroup] || 0.5;
@@ -1149,20 +1210,47 @@ var TFT = (function () {
       return { curve: curve, carry: tag(carry, !markedCarry.length), tank: tag(tank, !markedTank.length), labels: labels };
     }
 
+    function bestRoleCostStatus(board, roleCheck, curve, mode) {
+      var rank = { ok: 3, thin: 2, behind: 1, offplan: 0 };
+      var best = null;
+      for (var i = 0; i < board.length; i++) {
+        var e = board[i];
+        if (e.mark === "bot") continue;
+        var u = byId[e.id];
+        if (!u || !roleCheck(u)) continue;
+        var st = costStatus(u, curve, mode, e.star);
+        if (best === null || rank[st] > rank[best]) best = st;
+      }
+      return best;
+    }
+
     function holderPenalty(board, ctx) {
       if (board.length < 4) return 0;
       var found = classify(board, ctx);
       var mode = ctx.mode || "auto";
       var curve = found.curve;
       var penalty = 0;
-      if (!found.carry.length) penalty += 16;
-      else {
-        var carryCost = costStatus(byId[found.carry[0].id], curve, mode, found.carry[0].star);
-        if (carryCost === "behind") penalty += 18;
-        else if (carryCost === "offplan") penalty += 12;
+      var highCores = requiresHighCostCores(ctx);
+      if (highCores) {
+        var needs = coreNeeds(board, ctx);
+        var highPen = board.length >= 6 ? (ctx.level >= 9 ? 48 : 42) : 20;
+        if (!found.carry.length) penalty += 16;
+        if (needs.needCarry) penalty += highPen;
+        if (!found.tank.length) penalty += board.length >= 6 ? 32 : 24;
+        if (needs.needTank) penalty += highPen;
+      } else {
+        if (!found.carry.length) penalty += 16;
+        else {
+          var carryCost = bestRoleCostStatus(board, isCarryRole, curve, mode) || costStatus(byId[found.carry[0].id], curve, mode, found.carry[0].star);
+          if (carryCost === "behind") penalty += 18;
+          else if (carryCost === "offplan") penalty += 12;
+        }
+        if (!found.tank.length) penalty += board.length >= 6 ? 32 : 24;
+        else {
+          var tankCost = bestRoleCostStatus(board, isTankRole, curve, mode) || costStatus(byId[found.tank[0].id], curve, mode, found.tank[0].star);
+          if (tankCost === "behind") penalty += 14;
+        }
       }
-      if (!found.tank.length) penalty += board.length >= 6 ? 32 : 24;
-      else if (costStatus(byId[found.tank[0].id], curve, mode, found.tank[0].star) === "behind") penalty += 14;
       var extraCarries = board.filter(function (e) {
         var unit = byId[e.id];
         return isCarryRole(unit) && unit.cost >= curve.floor && investmentOf(e) <= 0 && e.mark !== "bot";
@@ -1339,16 +1427,29 @@ var TFT = (function () {
       if (board.length < 4) return 0;
       var front = 0;
       var back = 0;
+      var tanks = 0;
+      var carries = 0;
       for (var i = 0; i < board.length; i++) {
         var unit = byId[board[i].id];
+        if (!unit) continue;
         if (isFront(unit)) front++;
         if (isBack(unit)) back++;
+        if (isTankRole(unit)) tanks++;
+        if (isCarryRole(unit)) carries++;
       }
       var penalty = 0;
       if (front === 0) penalty += 36;
       else if (board.length >= 6 && front < 2) penalty += 18;
       if (back === 0) penalty += 26;
       else if (board.length >= 6 && back < 2) penalty += 10;
+      if (board.length >= 6) {
+        if (carries < 2) penalty += 24;
+        var maxHealthyTanks = Math.max(4, Math.floor(board.length / 2));
+        if (tanks > maxHealthyTanks) penalty += (tanks - maxHealthyTanks) * 20;
+      }
+      if (board.length >= 7 && tanks < 2) {
+        penalty += 16;
+      }
       return penalty;
     }
 
@@ -1505,7 +1606,36 @@ var TFT = (function () {
       var flexGoal = (opt && opt.flexGoal) || (ctx && Number(ctx.targetTraitCount)) || 0;
       var sys = ctx && ctx.system;
       var rows = [];
-      var units = legal(board, ctx, remain).filter(function (unit) { return admissible(unit, board, ctx, opt); });
+      var legalUnits = legal(board, ctx, remain);
+      var units = legalUnits.filter(function (unit) { return admissible(unit, board, ctx, opt); });
+      var planSearch = !!(opt && opt.planSearch);
+      var highCores = planSearch && requiresHighCostCores(ctx);
+      var needs = highCores ? coreNeeds(board, ctx) : null;
+      var splashIds = {};
+      if (highCores && needs && needs.missing > 0) {
+        var admIds = {};
+        for (var ai = 0; ai < units.length; ai++) admIds[units[ai].id] = 1;
+        if (needs.needTank && !units.some(function (u) { return isHighTank(u); })) {
+          for (var li = 0; li < legalUnits.length; li++) {
+            var lu = legalUnits[li];
+            if (!admIds[lu.id] && !isLocked(lu) && isHighTank(lu)) {
+              admIds[lu.id] = 1;
+              splashIds[lu.id] = 1;
+              units.push(lu);
+            }
+          }
+        }
+        if (needs.needCarry && !units.some(function (u) { return isHighCarry(u); })) {
+          for (var ci = 0; ci < legalUnits.length; ci++) {
+            var cu = legalUnits[ci];
+            if (!admIds[cu.id] && !isLocked(cu) && isHighCarry(cu)) {
+              admIds[cu.id] = 1;
+              splashIds[cu.id] = 1;
+              units.push(cu);
+            }
+          }
+        }
+      }
       for (var i = 0; i < units.length; i++) {
         var unit = units[i];
         var trial = board.concat([{ id: unit.id, star: 1 }]);
@@ -1546,20 +1676,51 @@ var TFT = (function () {
         if (opt && opt.highCostFocus && unit.cost >= 4) {
           sysDelta += 10;
         }
+        var fillsTank = !!(highCores && needs && needs.needTank && isHighTank(unit));
+        var fillsCarry = !!(highCores && needs && needs.needCarry && isHighCarry(unit));
+        var coreBoost = 0;
+        if (fillsTank || fillsCarry) {
+          if (remain <= needs.missing) coreBoost += 35;
+          else if (board.length >= 3) coreBoost += 12;
+          if (splashIds[unit.id]) coreBoost -= 6;
+        }
         var flexStanding = (opt && opt.flexMode && flexGoal > 0)
           ? Math.min(countActiveNonSolo(trial, ctx), flexGoal) * 32 + countActiveNonSolo(trial, ctx) * 8
           : 0;
         rows.push({
           id: unit.id,
-          delta: ev.total - base.total + fitDelta + sysDelta,
+          delta: ev.total - base.total + fitDelta + sysDelta + coreBoost,
           trait: ev.traitPart - base.traitPart,
-          score: ev.total + sysDelta + flexStanding
+          score: ev.total + sysDelta + flexStanding + coreBoost,
+          fillsTank: fillsTank,
+          fillsCarry: fillsCarry
         });
       }
       rows.sort(function (a, b) { return b.delta - a.delta || (a.id < b.id ? -1 : 1); });
       var picked = [];
       var seen = {};
+      if (highCores && needs && needs.missing > 0) {
+        if (needs.needTank) {
+          var tAdded = 0;
+          for (var ti2 = 0; ti2 < rows.length && tAdded < 2; ti2++) {
+            if (!rows[ti2].fillsTank || seen[rows[ti2].id]) continue;
+            seen[rows[ti2].id] = 1;
+            picked.push(rows[ti2]);
+            tAdded++;
+          }
+        }
+        if (needs.needCarry) {
+          var cAdded = 0;
+          for (var ci2 = 0; ci2 < rows.length && cAdded < 2; ci2++) {
+            if (!rows[ci2].fillsCarry || seen[rows[ci2].id]) continue;
+            seen[rows[ci2].id] = 1;
+            picked.push(rows[ci2]);
+            cAdded++;
+          }
+        }
+      }
       for (var j = 0; j < rows.length && picked.length < 10; j++) {
+        if (seen[rows[j].id]) continue;
         seen[rows[j].id] = 1;
         picked.push(rows[j]);
       }
@@ -1574,6 +1735,8 @@ var TFT = (function () {
 
     function fill(start, ctx, opt) {
       var width = (opt && opt.beam) || 8;
+      var searchOpt = Object.assign({}, opt || {}, { planSearch: true });
+      var highCores = requiresHighCostCores(ctx);
       var beam = [{ board: start.map(copyEntry), adds: [], score: evaluate(start, ctx, opt).total }];
       for (var step = 0; step < 12; step++) {
         var next = [];
@@ -1585,8 +1748,9 @@ var TFT = (function () {
             next.push(state);
             continue;
           }
-          var cands = shortlist(state.board, ctx, opt, remain);
+          var cands = shortlist(state.board, ctx, searchOpt, remain);
           var added = false;
+          var crossingCliff = highCores && (state.board.length === 3 || state.board.length === 5 || state.board.length === 6);
           for (var c = 0; c < cands.length; c++) {
             if (cands[c].delta <= 0.2) continue;
             added = true;
@@ -1597,12 +1761,41 @@ var TFT = (function () {
               score: cands[c].score
             });
           }
+          if (!added && crossingCliff && cands.length) {
+            for (var cf = 0; cf < cands.length && cf < 4; cf++) {
+              if (cands[cf].delta <= -60) continue;
+              added = true;
+              grew = true;
+              next.push({
+                board: state.board.concat([{ id: cands[cf].id, star: 1, mark: "" }]),
+                adds: state.adds.concat([cands[cf].id]),
+                score: cands[cf].score
+              });
+            }
+          }
           if (!added) next.push(state);
         }
         if (!grew) break;
         next.sort(function (a, b) { return b.score - a.score; });
         var dedup = [];
         var seen = {};
+        if (highCores && width >= 3) {
+          var maxSat = -1;
+          for (var ms = 0; ms < next.length; ms++) {
+            var sat = coreNeeds(next[ms].board, ctx).satisfied;
+            if (sat > maxSat) maxSat = sat;
+          }
+          var reserveCap = width >= 4 ? 2 : 1;
+          var reserved = 0;
+          for (var rs = 0; rs < next.length && reserved < reserveCap && dedup.length < width; rs++) {
+            if (coreNeeds(next[rs].board, ctx).satisfied < maxSat) continue;
+            var rKey = next[rs].board.map(function (e) { return e.id; }).sort().join("|");
+            if (seen[rKey]) continue;
+            seen[rKey] = 1;
+            dedup.push(next[rs]);
+            reserved++;
+          }
+        }
         for (var n = 0; n < next.length && dedup.length < width; n++) {
           var key = next[n].board.map(function (e) { return e.id; }).sort().join("|");
           if (seen[key]) continue;
@@ -1612,6 +1805,24 @@ var TFT = (function () {
         beam = dedup;
       }
       beam.sort(function (a, b) { return b.score - a.score; });
+      if (highCores && beam.length && beam[0].board.length >= 6) {
+        var flexGoal = (opt && opt.flexGoal) || 0;
+        var bestActive = flexGoal > 0 ? countActiveNonSolo(beam[0].board, ctx) : 0;
+        var minActive = flexGoal > 0 ? Math.min(bestActive, flexGoal) : 0;
+        var bestSat = -1;
+        var bestPick = beam[0];
+        for (var bi = 0; bi < beam.length; bi++) {
+          var cand = beam[bi];
+          if (cand.board.length < 6) continue;
+          if (flexGoal > 0 && countActiveNonSolo(cand.board, ctx) < minActive) continue;
+          var cSat = coreNeeds(cand.board, ctx).satisfied;
+          if (cSat > bestSat || (cSat === bestSat && cand.score > bestPick.score)) {
+            bestSat = cSat;
+            bestPick = cand;
+          }
+        }
+        return bestPick;
+      }
       return beam[0];
     }
 
@@ -1723,6 +1934,134 @@ var TFT = (function () {
       return out;
     }
 
+    function repairPlanCores(start, plan, ctx) {
+      if (!plan || !requiresHighCostCores(ctx)) return plan;
+      if (!Array.isArray(plan.board) || plan.board.length < 6) return plan;
+      if (!Array.isArray(plan.adds) || plan.adds.length < 1) return plan;
+      if (plan.removes && plan.removes.length) return plan;
+      if (coreNeeds(plan.board, ctx).missing <= 0) return plan;
+
+      var baseEntries = (start || []).map(copyEntry);
+      var curAdds = plan.adds.map(function (a) { return typeof a === "string" ? a : a.id; });
+      var curBoard = baseEntries.concat(curAdds.map(function (id) { return { id: id, star: 1, mark: "", items: [] }; }));
+      var goal = Number(ctx && ctx.targetTraitCount) || 0;
+      var origActive = goal > 0 ? countActiveNonSolo(curBoard, ctx) : 0;
+      var sys = ctx && ctx.system;
+      var metTargets = [];
+      var rawTargets = (ctx && ctx.traitTargets) || {};
+      Object.keys(rawTargets).forEach(function (tid) {
+        var need = Number(rawTargets[tid]) || 0;
+        var tr = traitById[tid];
+        if (tr && tr.kind !== "solo" && need > 0 && traitCount(tr, curBoard, ctx).total >= need) {
+          metTargets.push({ trait: tr, need: need });
+        }
+      });
+
+      var changed = false;
+      var roles = ["tank", "carry"];
+      for (var r = 0; r < roles.length; r++) {
+        var role = roles[r];
+        var needs = coreNeeds(curBoard, ctx);
+        if ((role === "tank" && !needs.needTank) || (role === "carry" && !needs.needCarry)) continue;
+
+        var curTanks = 0;
+        var curCarries = 0;
+        for (var cb = 0; cb < curBoard.length; cb++) {
+          var cbu = byId[curBoard[cb].id];
+          if (!cbu) continue;
+          if (isTankRole(cbu)) curTanks++;
+          if (isCarryRole(cbu)) curCarries++;
+        }
+        var maxHealthyTanks = Math.max(4, Math.floor(curBoard.length / 2));
+        var best = null;
+
+        for (var aIdx = 0; aIdx < curAdds.length; aIdx++) {
+          var outId = curAdds[aIdx];
+          var outUnit = byId[outId];
+          var remAdds = curAdds.slice(0, aIdx).concat(curAdds.slice(aIdx + 1));
+          var trialWithout = baseEntries.concat(remAdds.map(function (id) { return { id: id, star: 1, mark: "", items: [] }; }));
+          if (role === "tank" && !needs.needCarry && !hasHighCarry(trialWithout)) continue;
+          if (role === "carry" && !needs.needTank && !hasHighTank(trialWithout)) continue;
+
+          var idsWithout = boardIds(trialWithout);
+          var remSlots = capacity(trialWithout, ctx) - slotsOf(trialWithout);
+          var outExcess = (outUnit && isTankRole(outUnit) && curTanks > maxHealthyTanks) ||
+            (outUnit && isCarryRole(outUnit) && curCarries > 4);
+
+          for (var ui = 0; ui < data.units.length; ui++) {
+            var u = data.units[ui];
+            if (!(role === "tank" ? isHighTank(u) : isHighCarry(u))) continue;
+            if (idsWithout[u.id] || isBanned(ctx, u.id)) continue;
+            if (u.slots > remSlots) continue;
+            if (!rollable(u, ctx)) continue;
+            if (!ctx.allowLocked && isLocked(u)) continue;
+            if (isLocked(u)) {
+              if (baseEntries.length > 0 && ctx.allowLocked && !ctx.disableBoardLockedFilter && !lockedRelatedToBoard(u, baseEntries, ctx)) continue;
+              if (baseEntries.length === 0 && plan.isTraitCountGoal) continue;
+            }
+            if (exclusiveBlocked(u, idsWithout)) continue;
+            if (!hasKeys(u, trialWithout)) continue;
+
+            var trialAdds = curAdds.slice();
+            trialAdds[aIdx] = u.id;
+            var trialBoard = baseEntries.concat(trialAdds.map(function (id) { return { id: id, star: 1, mark: "", items: [] }; }));
+            if (slotsOf(trialBoard) > capacity(trialBoard, ctx)) continue;
+
+            var keysOk = true;
+            for (var ka = 0; ka < trialAdds.length; ka++) {
+              var ku = byId[trialAdds[ka]];
+              if (ku && !hasKeys(ku, trialBoard)) { keysOk = false; break; }
+            }
+            if (!keysOk) continue;
+
+            if (goal > 0) {
+              var tActive = countActiveNonSolo(trialBoard, ctx);
+              if (origActive >= goal && tActive < goal) continue;
+              if (origActive < goal && tActive < origActive) continue;
+            }
+            var targetsOk = true;
+            for (var mt = 0; mt < metTargets.length; mt++) {
+              if (traitCount(metTargets[mt].trait, trialBoard, ctx).total < metTargets[mt].need) {
+                targetsOk = false;
+                break;
+              }
+            }
+            if (!targetsOk) continue;
+
+            var ev = evaluate(trialBoard, ctx, null);
+            var candScore = ev.total +
+              (outUnit && outUnit.cost <= 3 ? 6 : 0) +
+              (outExcess ? 8 : 0) +
+              (sharesCore(u, trialWithout) ? 8 : 0) +
+              (!isLocked(u) ? 4 : 0) +
+              (sys ? candidateSystemAffinity(u, trialWithout, ctx, sys).score * 1.2 : 0);
+            if (!best || candScore > best.score || (Math.abs(candScore - best.score) <= 1e-9 && u.id < best.id)) {
+              best = { aIdx: aIdx, id: u.id, board: trialBoard, adds: trialAdds, score: candScore };
+            }
+          }
+        }
+
+        if (best) {
+          curAdds = best.adds;
+          curBoard = best.board;
+          changed = true;
+        }
+      }
+
+      if (!changed) return plan;
+      var finalEv = evaluate(curBoard, ctx, null);
+      var repaired = materialize(baseEntries, { adds: curAdds, score: finalEv.total }, ctx, plan.title);
+      if (plan.isTraitCountGoal) {
+        repaired.isTraitCountGoal = true;
+        repaired.title = traitComboTitle(repaired.activeTraitCount, goal);
+      }
+      var repAssess = assessAction(baseEntries, { type: "plan", afterBoard: repaired.board, candidateId: "plan-repair:" + curAdds.slice().sort().join("+") }, ctx);
+      if (repAssess.status === "blocked" || repAssess.status === "not_recommended" || isNegativeAssessment(repAssess)) {
+        return plan;
+      }
+      return repaired;
+    }
+
     function traitComboTitle(activeCnt, goal) {
       if (activeCnt >= goal) return "凑 " + activeCnt + " 羁绊组合";
       return "多羁绊推进（激活 " + activeCnt + "/" + goal + "）";
@@ -1797,6 +2136,9 @@ var TFT = (function () {
         }
       }
 
+      if (requiresHighCostCores(ctx)) {
+        out = out.map(function (p) { return repairPlanCores(start, p, ctx); });
+      }
       return dedupePlans(out);
     }
 
@@ -1819,12 +2161,12 @@ var TFT = (function () {
           if (styled[g].need <= room0) goal = styled[g].need;
         }
         if (count < goal) continue;
-        plans.push(materialize([], filled, ctx, "起步「" + band.name + "」"));
+        plans.push(repairPlanCores([], materialize([], filled, ctx, "起步「" + band.name + "」"), ctx));
       }
       var ranked = dedupePlans(plans);
       if (ranked.length < 2) {
         var mixed = fill([], ctx, { beam: 6 });
-        ranked = dedupePlans(ranked.concat([materialize([], mixed, ctx, "综合起步")]));
+        ranked = dedupePlans(ranked.concat([repairPlanCores([], materialize([], mixed, ctx, "综合起步"), ctx)]));
       }
       return ranked.slice(0, 3);
     }
@@ -2575,6 +2917,10 @@ var TFT = (function () {
       }
       var engine = enginePlans(owned.length ? kept : [], ctx)[0];
       if (engine) plans.push(engine);
+      if (requiresHighCostCores(ctx)) {
+        var repairBase = owned.length ? kept : [];
+        plans = plans.map(function (p) { return repairPlanCores(repairBase, p, ctx); });
+      }
       plans = dedupePlans(plans);
       plans.forEach(function (plan) {
         if (plan.activeTraitCount == null) {

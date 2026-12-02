@@ -335,4 +335,147 @@ test("13. Lv9 Vertical Priority Order: normal no-drop 5-cost upgrade strictly ou
   }
 });
 
+test("14. Lv8/Lv9 Core-Role Completeness: non-reroll boards always include >=1 4c+ tank and >=1 4c+ carry without locked leaks", () => {
+  const isTank = (u) => !!u && u.roleGroup === "tank";
+  const isCarry = (u) => !!u && (
+    u.roleGroup === "marksman" || u.roleGroup === "caster" || u.roleGroup === "assassin" || u.roleGroup === "fighter" ||
+    (u.roleGroup === "specialist" && u.lane === "back")
+  );
+
+  const cases = [
+    { name: "Empty Lv8 auto", board: [], ctx: { level: 8, mode: "auto", allowLocked: true } },
+    { name: "Empty Lv9 fast8", board: [], ctx: { level: 9, mode: "fast8", allowLocked: false } },
+    {
+      name: "Ionic Spark 2* low-cost Lv8",
+      board: [
+        { id: "DA_Elise19", star: 2, items: [] },
+        { id: "DA_Yunara19", star: 2, items: [] },
+        { id: "DA_Annie19", star: 2, items: [] },
+        { id: "DA_Lux19", star: 2, items: [] }
+      ],
+      ctx: { level: 8, mode: "auto", allowLocked: true }
+    },
+    {
+      name: "Jazz 3u Lv9",
+      board: [
+        { id: "DA_Lucian19", star: 2, items: [] },
+        { id: "DA_Bard19", star: 2, items: [] },
+        { id: "DA_MissFortune19", star: 1, items: [] }
+      ],
+      ctx: { level: 9, mode: "auto", allowLocked: true }
+    },
+    {
+      name: "Hyperpop 3u (no direct shared-trait 4c tank) Lv8",
+      board: [
+        { id: "DA_Tristana19", star: 2, items: [] },
+        { id: "DA_Lulu19", star: 2, items: [] },
+        { id: "DA_SeraphineIndie19", star: 2, items: [] }
+      ],
+      ctx: { level: 8, mode: "auto", allowLocked: true }
+    },
+    {
+      name: "Empty targetTraitCount=7 Lv8",
+      board: [],
+      ctx: { level: 8, mode: "auto", allowLocked: true, targetTraitCount: 7 }
+    }
+  ];
+
+  for (const tc of cases) {
+    const rec = game.recommend(tc.board, Object.assign({}, tc.ctx));
+    assert.ok(rec.plans.length > 0, `${tc.name} should return plans`);
+    for (const plan of rec.plans) {
+      assert.ok(plan.assessment && plan.assessment.score.mid >= 0, `${tc.name} plan ${plan.title} must not be negative`);
+      if (plan.board.length < 6) continue;
+      const units = plan.board.map((e) => game.byId[e.id]);
+      const has4cTank = units.some((u) => isTank(u) && u.cost >= 4);
+      const has4cCarry = units.some((u) => isCarry(u) && u.cost >= 4);
+      assert.ok(has4cTank, `${tc.name} plan "${plan.title}" missing 4c+ tank: ${namesOf(plan.board.map((e) => e.id))}`);
+      assert.ok(has4cCarry, `${tc.name} plan "${plan.title}" missing 4c+ carry: ${namesOf(plan.board.map((e) => e.id))}`);
+    }
+  }
+
+  // Hyperpop 3u must never leak unrelated locked 4c/5c units (Jinx shares Hitmaker with Tristana, so test truly unrelated ones)
+  const hyperRec = game.recommend(
+    [
+      { id: "DA_Tristana19", star: 2, items: [] },
+      { id: "DA_Lulu19", star: 2, items: [] },
+      { id: "DA_SeraphineIndie19", star: 2, items: [] }
+    ],
+    { level: 8, mode: "auto", allowLocked: true }
+  );
+  const hyperSuggested = allSuggestedIds(hyperRec);
+  for (const bad of ["DA_Zac19", "DA_Ashe19", "DA_Thresh19", "DA_Kayle19", "DA_Samira19", "DA_Vayne19", "DA_Alune19", "DA_Yasuo19"]) {
+    assert.equal(hyperSuggested.has(bad), false, `unrelated locked unit ${bad} leaked into Hyperpop 3u Lv8`);
+  }
+});
+
+test("15. Lv8/Lv9 Frontline-Carry Balance: avoids severe tank-stacking or single-tank boards on standard starts", () => {
+  const isTank = (u) => !!u && u.roleGroup === "tank";
+  const isCarry = (u) => !!u && (
+    u.roleGroup === "marksman" || u.roleGroup === "caster" || u.roleGroup === "assassin" || u.roleGroup === "fighter" ||
+    (u.roleGroup === "specialist" && u.lane === "back")
+  );
+
+  // All-tank 3u K/DA start at Lv8 should balance carries & tanks cleanly
+  const kdaTankStart = game.recommend(
+    [
+      { id: "DA_Lillia19", star: 2, items: [] },
+      { id: "DA_Neeko19", star: 2, items: [] },
+      { id: "DA_Gragas19", star: 2, items: [] }
+    ],
+    { level: 8, mode: "auto", allowLocked: true }
+  );
+  const kdaTop = kdaTankStart.plans[0];
+  assert.ok(kdaTop, "K/DA tank start has top plan");
+  const kdaTanks = kdaTop.board.filter((e) => isTank(game.byId[e.id])).length;
+  const kdaCarries = kdaTop.board.filter((e) => isCarry(game.byId[e.id])).length;
+  assert.ok(kdaTanks <= 4 && kdaCarries >= 2, `K/DA tank start #0 should be balanced (T<=4, C>=2), got T=${kdaTanks} C=${kdaCarries}`);
+
+  // Empty Lv8 auto openings should never be 6-tank / 1-carry boards
+  const emptyLv8 = game.recommend([], { level: 8, mode: "auto", allowLocked: false });
+  for (const p of emptyLv8.plans) {
+    const t = p.board.filter((e) => isTank(game.byId[e.id])).length;
+    const c = p.board.filter((e) => isCarry(game.byId[e.id])).length;
+    assert.ok(t <= 4 && t >= 2 && c >= 2, `Empty Lv8 opening "${p.title}" unbalanced: T=${t} C=${c}`);
+  }
+
+  // Jazz 3u Lv9 should have >= 2 real tanks and >= 2 carries on all plans
+  const jazzLv9 = game.recommend(
+    [
+      { id: "DA_Lucian19", star: 2, items: [] },
+      { id: "DA_Bard19", star: 2, items: [] },
+      { id: "DA_MissFortune19", star: 1, items: [] }
+    ],
+    { level: 9, mode: "auto", allowLocked: true }
+  );
+  for (const p of jazzLv9.plans) {
+    const t = p.board.filter((e) => isTank(game.byId[e.id])).length;
+    const c = p.board.filter((e) => isCarry(game.byId[e.id])).length;
+    assert.ok(t >= 2 && t <= 4 && c >= 2, `Jazz Lv9 "${p.title}" unbalanced: T=${t} C=${c}`);
+  }
+});
+
+test("16. Reroll & Low-Level Non-Regression: mode=reroll and level<8 are not forced into 4-cost cores", () => {
+  const rerollLv8 = game.recommend(
+    [
+      { id: "DA_Ziggs19", star: 2, items: [] },
+      { id: "DA_Kobuko19", star: 2, items: [] }
+    ],
+    { level: 8, mode: "reroll", allowLocked: true }
+  );
+  assert.ok(rerollLv8.plans.length > 0, "reroll Lv8 returns plans");
+  const lowAdds = rerollLv8.plans[0].adds.filter((a) => game.byId[a.id].cost <= 3).length;
+  assert.ok(lowAdds >= 4, `reroll Lv8 should stay focused on <=3-cost units, got lowAdds=${lowAdds}`);
+
+  const lv6Auto = game.recommend(
+    [
+      { id: "DA_Ziggs19", star: 2, items: [] },
+      { id: "DA_Kobuko19", star: 2, items: [] }
+    ],
+    { level: 6, mode: "auto", allowLocked: true }
+  );
+  assert.ok(lv6Auto.plans.length > 0, "Lv6 auto returns plans");
+  assert.ok(lv6Auto.plans[0].adds.filter((a) => game.byId[a.id].cost <= 3).length >= 3, "Lv6 auto is not forced to stack 4-costs");
+});
+
 console.log(`All ${passed} Set 19 meta system-model benchmarks passed!`);

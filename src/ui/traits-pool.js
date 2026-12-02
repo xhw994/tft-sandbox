@@ -215,6 +215,7 @@ export function mountTraitsPool(store) {
     listEl.textContent = "";
     lastOrderKey = "";
     lastGoalKey = "";
+    lastTargetBarKey = "";
     lastSetVersion = store.getUI().setVersion;
 
     emptyNoteEl = document.createElement("p");
@@ -324,7 +325,8 @@ export function mountTraitsPool(store) {
       const n = counts[t.id] || 0;
       const target = targets[t.id] || 0;
       const prisOn = !!prisMap[t.id];
-      if (!n && !target && !prisOn) return;
+      const hasCollab = t.id === "DA_Collab19" && Array.isArray(state.collabUnits) && state.collabUnits.length > 0;
+      if (!n && !target && !prisOn && !hasCollab) return;
       const best = bestTierOf(t, n, prisMap);
       if (best.need > 0 && t.kind !== "solo") activeCount++;
       visible.push({ t, n, target, best, idx });

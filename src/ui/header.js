@@ -29,6 +29,7 @@ export function mountHeader(store) {
   const modeLabel = $("mode-label");
   const modeMenu = $("mode-menu");
   const btnAllowLocked = $("btn-allow-locked");
+  const btnCollabOpen = $("btn-collab-open");
   const btnUndo = $("btn-undo");
   const btnShareTrigger = $("btn-share-trigger");
   const shareMenu = $("share-menu");
@@ -265,6 +266,11 @@ export function mountHeader(store) {
     const meta = (game && game.data && game.data.meta) || {};
     const playstyle = store.getPlaystyle();
     const theme = store.getTheme();
+    const collabUnits = Array.isArray(state.collabUnits) ? state.collabUnits : [];
+    const hasCollab = collabUnits.length > 0;
+    const collabTip = hasCollab
+      ? "合奏（已设：" + collabUnits.slice(0, 3).map((uid) => store.unitName(uid)).join("·") + "）"
+      : "合奏组合 (S19 机制)";
 
     const key = [
       meta.set ?? "",
@@ -276,7 +282,8 @@ export function mountHeader(store) {
       playstyle,
       state.allowLocked ? 1 : 0,
       store.canUndo() ? 1 : 0,
-      theme
+      theme,
+      hasCollab ? collabTip : ""
     ].join("|");
 
     if (key === prevHeaderKey) return;
@@ -322,6 +329,11 @@ export function mountHeader(store) {
       const on = !!state.allowLocked;
       btnAllowLocked.setAttribute("aria-pressed", String(on));
       btnAllowLocked.classList.toggle("toggle-on", on);
+    }
+    if (btnCollabOpen) {
+      btnCollabOpen.classList.toggle("has-active-collab", hasCollab);
+      btnCollabOpen.setAttribute("data-icon-tip", collabTip);
+      btnCollabOpen.setAttribute("aria-label", collabTip);
     }
     if (btnUndo) {
       btnUndo.disabled = !store.canUndo();

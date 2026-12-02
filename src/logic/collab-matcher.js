@@ -1,11 +1,113 @@
 /**
- * Independent Set 19 "合奏 (Collab)" combination filter & combinatorial group matcher.
+ * Independent Set 19 "合奏 (Collab)" combination filter, combinatorial group matcher,
+ * and non-destructive runtime set overlay.
  * Completely decoupled from core engine.js / assess.js so seasonal mechanics stay modular.
  */
+
+export const COLLAB_TRAIT_ID = "DA_Collab19";
+export const COLLAB_CONSTANT_UNIT = "DA_Sona19";
 
 export function getCollabGroups(seasonData) {
   const sd = seasonData || (typeof globalThis !== "undefined" ? globalThis.SEASON_DATA : null);
   return (sd && sd.collab && Array.isArray(sd.collab.groups)) ? sd.collab.groups : [];
+}
+
+/**
+ * Finds the Collab group matching an unordered set of unit IDs (resilient across daily group ID re-ordering).
+ */
+export function findCollabGroupByUnits(groups, collabUnits) {
+  if (!Array.isArray(collabUnits) || !collabUnits.length || !Array.isArray(groups) || !groups.length) {
+    return null;
+  }
+  const target = new Set(collabUnits.filter((id) => typeof id === "string" && id));
+  if (!target.size) return null;
+  return groups.find((g) => {
+    const units = (g && Array.isArray(g.units)) ? g.units : [];
+    if (units.length !== target.size) return false;
+    for (let i = 0; i < units.length; i++) {
+      if (!target.has(units[i])) return false;
+    }
+    return true;
+  }) || null;
+}
+
+/**
+ * Returns a non-destructive shallow-cloned set data object where every unit in `collabUnits`
+ * (plus DA_Sona19) has DA_Collab19 appended to its `traits` / `traitNames` / `keywords` (deduped)
+ * and DA_Collab19's `champions` list includes all of them. Never mutates `baseRawData`.
+ */
+export function applyCollabOverlay(baseRawData, collabUnits) {
+  if (!baseRawData || !Array.isArray(baseRawData.units) || !Array.isArray(baseRawData.traits)) {
+    return baseRawData;
+  }
+  const collabTrait = baseRawData.traits.find((t) => t && t.id === COLLAB_TRAIT_ID);
+  if (!collabTrait) return baseRawData;
+
+  const validUnitIds = new Set();
+  for (let i = 0; i < baseRawData.units.length; i++) {
+    const u = baseRawData.units[i];
+    if (u && u.id) validUnitIds.add(u.id);
+  }
+
+  const picked = [];
+  const seen = new Set();
+  if (Array.isArray(collabUnits)) {
+    for (let i = 0; i < collabUnits.length; i++) {
+      const uid = collabUnits[i];
+      if (typeof uid !== "string" || !validUnitIds.has(uid) || seen.has(uid)) continue;
+      seen.add(uid);
+      picked.push(uid);
+    }
+  }
+  if (!picked.length) return baseRawData;
+
+  const champions = picked.slice();
+  const addChamp = (uid) => {
+    if (typeof uid === "string" && validUnitIds.has(uid) && !seen.has(uid)) {
+      seen.add(uid);
+      champions.push(uid);
+    }
+  };
+  addChamp(COLLAB_CONSTANT_UNIT);
+  if (Array.isArray(collabTrait.champions)) {
+    for (let i = 0; i < collabTrait.champions.length; i++) {
+      addChamp(collabTrait.champions[i]);
+    }
+  }
+
+  const traitName = collabTrait.name || "";
+  const nextUnits = baseRawData.units.map((u) => {
+    if (!u || !seen.has(u.id)) return u;
+    const baseTraits = Array.isArray(u.traits) ? u.traits : [];
+    const traits = baseTraits.includes(COLLAB_TRAIT_ID)
+      ? baseTraits.slice()
+      : [...baseTraits, COLLAB_TRAIT_ID];
+
+    let traitNames = Array.isArray(u.traitNames) ? u.traitNames.slice() : undefined;
+    if (traitName && traitNames && !traitNames.includes(traitName)) {
+      traitNames.push(traitName);
+    }
+
+    let keywords = u.keywords;
+    if (traitName && typeof keywords === "string" && keywords && !keywords.includes(traitName)) {
+      keywords = `${keywords} ${traitName}`;
+    }
+
+    const patched = Object.assign({}, u, { traits });
+    if (traitNames) patched.traitNames = traitNames;
+    if (keywords !== undefined) patched.keywords = keywords;
+    return patched;
+  });
+
+  const nextTraits = baseRawData.traits.map((t) => {
+    if (!t || t.id !== COLLAB_TRAIT_ID) return t;
+    return Object.assign({}, t, { champions });
+  });
+
+  return Object.assign({}, baseRawData, {
+    units: nextUnits,
+    traits: nextTraits
+  });
 }
 
 /**

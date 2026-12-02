@@ -2751,22 +2751,27 @@ var TFT = (function () {
       // Precompute suffix sorted max trait-count sums (exact admissible upper bound on trait increments from r picks)
       var kmax = Math.min(n, capacity(owned, { level: maxLevel, extraSlots: ctx.extraSlots, looseItems: ctx.looseItems }) - slotsOf(owned));
       var suffixCap = new Array(n + 1);
-      var cnt3 = new Array(n + 1).fill(0);
-      var cnt2 = new Array(n + 1).fill(0);
-      var cnt1 = new Array(n + 1).fill(0);
+      var maxCandT = 3;
+      for (var ci0 = 0; ci0 < n; ci0++) {
+        if (candTraitCnt[ci0] > maxCandT) maxCandT = candTraitCnt[ci0];
+      }
+      var cntBySize = new Array(maxCandT + 1);
+      for (var sz = 1; sz <= maxCandT; sz++) cntBySize[sz] = new Array(n + 1).fill(0);
       for (var ci = n - 1; ci >= 0; ci--) {
-        cnt3[ci] = cnt3[ci + 1] + (candTraitCnt[ci] >= 3 ? 1 : 0);
-        cnt2[ci] = cnt2[ci + 1] + (candTraitCnt[ci] === 2 ? 1 : 0);
-        cnt1[ci] = cnt1[ci + 1] + (candTraitCnt[ci] === 1 ? 1 : 0);
+        for (var sz2 = 1; sz2 <= maxCandT; sz2++) {
+          var hit = sz2 === maxCandT ? (candTraitCnt[ci] >= sz2 ? 1 : 0) : (candTraitCnt[ci] === sz2 ? 1 : 0);
+          cntBySize[sz2][ci] = cntBySize[sz2][ci + 1] + hit;
+        }
       }
       for (var si = 0; si <= n; si++) {
         var arr = new Array(kmax + 1).fill(0);
-        var c3 = cnt3[si], c2 = cnt2[si], c1 = cnt1[si];
         for (var r = 1; r <= kmax; r++) {
           var rem = r, bud = 0;
-          var t3 = Math.min(rem, c3); bud += t3 * 3; rem -= t3;
-          var t2 = Math.min(rem, c2); bud += t2 * 2; rem -= t2;
-          var t1 = Math.min(rem, c1); bud += t1; rem -= t1;
+          for (var sz3 = maxCandT; sz3 >= 1 && rem > 0; sz3--) {
+            var take = Math.min(rem, cntBySize[sz3][si]);
+            bud += take * sz3;
+            rem -= take;
+          }
           arr[r] = bud;
         }
         suffixCap[si] = arr;

@@ -7,7 +7,8 @@ import {
   getCollabGroups,
   getCollabPoolIds,
   filterCollabGroups,
-  suggestDiscriminatingUnits
+  suggestDiscriminatingUnits,
+  findCollabGroupByUnits
 } from "../logic/collab-matcher.js";
 import { recognizeCollabScreenshot } from "../logic/avatar-ocr.js";
 import { isScreenCaptureSupported, captureAndCropRegion } from "../logic/screen-capture.js";
@@ -206,9 +207,31 @@ export function mountCollabModal(store) {
     hideAvgTip();
 
     const game = store.getGame();
+    const state = (typeof store.getState === "function" ? store.getState() : null) || {};
     const groups = getCollabGroups();
     const poolIds = getCollabPoolIds(groups, game);
     const matched = filterCollabGroups(groups, selectedIds, excludedIds, "avg");
+
+    const activeUnits = Array.isArray(state.collabUnits) ? state.collabUnits : [];
+    const activeSet = new Set(activeUnits);
+    const activeGroup = findCollabGroupByUnits(groups, activeUnits) ||
+      (state.collabGroupId ? groups.find((g) => g.id === state.collabGroupId) : null) ||
+      null;
+    const activePillEl = modalEl.querySelector("#cl-active-pill");
+    if (activePillEl) {
+      if (activeUnits.length) {
+        const activeTitle = activeGroup
+          ? collabGroupTitle(activeGroup, game)
+          : activeUnits.slice(0, 3).map((uid) => store.unitName(uid)).join(" · ");
+        activePillEl.hidden = false;
+        activePillEl.innerHTML =
+          `<span>已设本局：<b>${esc(activeTitle)}</b></span>` +
+          `<button type="button" class="cl-active-clear" data-cl-unset="1" aria-label="取消本局合奏" title="取消本局合奏">${ICON_CLOSE}</button>`;
+      } else {
+        activePillEl.hidden = true;
+        activePillEl.textContent = "";
+      }
+    }
 
     updateToolbarControls(matched.length, groups.length);
 
@@ -218,13 +241,19 @@ export function mountCollabModal(store) {
         ocrRankedMap.set(r.group.id, { rank: idx + 1, score: r.meanSim });
       });
     }
-    const displayGroups = (!selectedIds.length && !excludedIds.length && ocrRankedMap.size)
+    let displayGroups = (!selectedIds.length && !excludedIds.length && ocrRankedMap.size)
       ? matched.slice().sort((a, b) => {
         const ra = ocrRankedMap.has(a.id) ? ocrRankedMap.get(a.id).rank : 999;
         const rb = ocrRankedMap.has(b.id) ? ocrRankedMap.get(b.id).rank : 999;
         return ra - rb;
       })
       : matched;
+    if (!selectedIds.length && !excludedIds.length && !ocrRankedMap.size && activeGroup) {
+      displayGroups = [
+        ...displayGroups.filter((g) => g.id === activeGroup.id),
+        ...displayGroups.filter((g) => g.id !== activeGroup.id)
+      ];
+    }
 
     const reachable = new Set();
     for (const g of matched) {
@@ -338,10 +367,11 @@ export function mountCollabModal(store) {
         `</div></div>`
       : "";
 
-    // Streamlined Collab group cards: 3-lowest-cost title, large 54px portraits, avg chip with hover breakdown, bottom-right load CTA
+    // Streamlined Collab group cards: 3-lowest-cost title, large 54px portraits, avg chip with hover breakdown, bottom-right set/load actions
     const cardsHtml = displayGroups.length
       ? displayGroups.map((g) => {
         const isExact = matched.length === 1 && (selectedIds.length > 0 || excludedIds.length > 0);
+        const isActive = activeSet.size > 0 && activeSet.size === g.units.length && g.units.every((uid) => activeSet.has(uid));
         const ocrTag = ocrRankedMap.get(g.id);
         const title = collabGroupTitle(g, game);
 
@@ -365,10 +395,11 @@ export function mountCollabModal(store) {
         }).join("");
 
         return (
-          `<article class="cl-card${isExact ? " is-exact" : ""}">` +
+          `<article class="cl-card${isExact ? " is-exact" : ""}${isActive ? " is-active-collab" : ""}">` +
           `<div class="cl-card-head">` +
           `<div class="cl-card-title-wrap">` +
           `<strong class="cl-card-title">${esc(title)}</strong>` +
+          (isActive ? `<span class="cl-active-badge">本局合奏</span>` : "") +
           traitsHtml +
           (ocrTag && ocrTag.rank <= 3 ? `<span class="cl-ocr-rank">匹配 #${ocrTag.rank}</span>` : "") +
           `</div>` +
@@ -378,7 +409,10 @@ export function mountCollabModal(store) {
           `</div>` +
           `<div class="cl-card-body">` +
           `<div class="cl-units">${unitsHtml}</div>` +
+          `<div class="cl-card-actions">` +
+          `<button type="button" class="btn sm cl-set-btn${isActive ? " toggle-on" : ""}" data-cl-set="${esc(g.id)}" aria-pressed="${isActive}" title="${isActive ? "点击取消本局合奏" : "设为本局合奏（保留当前棋盘）"}">${isActive ? "已设为本局" : "设为本局"}</button>` +
           `<button type="button" class="btn sm primary cl-load-btn" data-cl-load="${esc(g.id)}">载入棋盘</button>` +
+          `</div>` +
           `</div>` +
           `</article>`
         );
@@ -397,7 +431,10 @@ export function mountCollabModal(store) {
     modalEl.innerHTML =
       `<div class="modal-shell cl-shell">` +
       `<header class="drawer-head cl-head">` +
+      `<div class="cl-head-left">` +
       `<h2>合奏</h2>` +
+      `<div id="cl-active-pill" class="cl-active-pill" hidden></div>` +
+      `</div>` +
       `<button type="button" class="btn icon-btn ghost cl-close-btn" data-modal-close="1" aria-label="关闭">${ICON_CLOSE}</button>` +
       `</header>` +
       `<div class="cl-toolbar">` +
@@ -572,6 +609,23 @@ export function mountCollabModal(store) {
       toggleExclude(el.getAttribute("data-cl-exc"));
       return;
     }
+    if (t.closest("[data-cl-unset]")) {
+      store.setCollabGroup(null);
+      renderBody();
+      return;
+    }
+    if ((el = t.closest("[data-cl-set]"))) {
+      const gid = el.getAttribute("data-cl-set");
+      const group = getCollabGroups().find((g) => g.id === gid);
+      if (group) {
+        const cur = (store.getState() && store.getState().collabUnits) || [];
+        const curSet = new Set(cur);
+        const same = curSet.size === group.units.length && group.units.every((uid) => curSet.has(uid));
+        store.setCollabGroup(same ? null : group);
+        renderBody();
+      }
+      return;
+    }
     if ((el = t.closest("[data-cl-load]"))) {
       const gid = el.getAttribute("data-cl-load");
       const group = getCollabGroups().find((g) => g.id === gid);
@@ -581,7 +635,8 @@ export function mountCollabModal(store) {
           title: `合奏 · ${title}`,
           level: Math.max(8, group.units.length),
           mode: "auto",
-          units: group.units.map((id) => ({ id, star: 2, items: [] }))
+          units: group.units.map((id) => ({ id, star: 2, items: [] })),
+          collabGroup: group
         });
         close();
       }

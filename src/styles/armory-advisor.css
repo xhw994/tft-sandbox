@@ -1756,10 +1756,58 @@
   .cl-head {
     padding: 10px 16px;
   }
+  .cl-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
   .cl-head h2 {
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+  .cl-active-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px 2px 9px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 500;
+    min-width: 0;
+  }
+  .cl-active-pill b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cl-active-clear {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .cl-active-clear:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  .cl-active-clear svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
   .cl-close-btn svg,
   .cl-chevron-btn svg {
@@ -2130,6 +2178,11 @@
   .cl-card.is-exact {
     border-color: var(--accent);
   }
+  .cl-card.is-active-collab {
+    border-color: var(--accent);
+    background: color-mix(in oklch, var(--accent-soft) 38%, var(--bg-elevated));
+    box-shadow: 0 0 0 1px var(--accent-border);
+  }
   .cl-card-head {
     display: flex;
     align-items: center;
@@ -2167,6 +2220,15 @@
     border-radius: 99px;
     background: var(--accent);
     color: var(--accent-ink);
+  }
+  .cl-active-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    white-space: nowrap;
   }
   .cl-avg-pill {
     font-family: var(--font-mono);
@@ -2264,11 +2326,22 @@
     color: #fff;
     border-top-right-radius: 4px;
   }
-  .cl-load-btn {
+  .cl-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
     flex-shrink: 0;
-    height: 30px;
-    padding: 0 12px;
-    font-size: 12px;
+  }
+  .cl-set-btn,
+  .cl-load-btn {
+    height: 26px;
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+  .cl-card.is-exact .cl-set-btn:not(.toggle-on) {
+    border-color: var(--accent-border);
+    color: var(--accent);
   }
   .cl-empty {
     grid-column: 1 / -1;
@@ -2795,8 +2868,8 @@
       flex-direction: column;
       align-items: stretch;
     }
-    .cl-load-btn {
-      margin-bottom: 0;
+    .cl-card-actions {
+      flex-direction: row;
       align-self: flex-end;
     }
     .cs-search-input {

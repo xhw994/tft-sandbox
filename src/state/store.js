@@ -2,6 +2,12 @@ import { classifyItem, itemUnitScore, resolveLooseItems, findEmblemItemForTrait,
 import { parseUnlockMeta, buildUnlockContext } from "../logic/unlock-planner.js";
 import { planBoardReorg } from "../logic/reorg-planner.js";
 import {
+  COLLAB_TRAIT_ID,
+  getCollabGroups,
+  findCollabGroupByUnits,
+  applyCollabOverlay
+} from "../logic/collab-matcher.js";
+import {
   encodeShareCode,
   buildShareUrl,
   buildShareText,
@@ -112,7 +118,9 @@ function freshState() {
     allowLocked: true,
     bannedIds: {},
     unlockTargetId: null,
-    trackerMaxLevel: 10
+    trackerMaxLevel: 10,
+    collabGroupId: null,
+    collabUnits: []
   };
 }
 
@@ -161,7 +169,9 @@ function installGlobalImageFallback() {
 export function createStore() {
   const listeners = new Set();
   let game = null;
+  let baseRawSet = null;
   let customSet = null;
+  let appliedCollabKey = "";
   let state = freshState();
   let analyzeTimer = null;
   let analyzeRaf = null;
@@ -345,8 +355,61 @@ export function createStore() {
   function setGame(raw, custom) {
     const next = TFT().create(TFT().normalizeSet(raw));
     game = next;
-    customSet = custom ? game.data : null;
+    if (!customSet && custom && baseRawSet) customSet = baseRawSet;
+    if (!custom) customSet = null;
     ui.setVersion++;
+  }
+
+  function collabUnitsKey(units) {
+    return Array.isArray(units) && units.length ? units.slice().sort().join(",") : "";
+  }
+
+  function sanitizeCollabUnits(units) {
+    const src = baseRawSet || (game && game.data);
+    if (!Array.isArray(units) || !src || !Array.isArray(src.units)) return [];
+    const hasCollab = Array.isArray(src.traits) && src.traits.some((t) => t && t.id === COLLAB_TRAIT_ID);
+    if (!hasCollab) return [];
+    const valid = new Set();
+    for (let i = 0; i < src.units.length; i++) {
+      if (src.units[i] && src.units[i].id) valid.add(src.units[i].id);
+    }
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < units.length; i++) {
+      const uid = units[i];
+      if (typeof uid !== "string" || !valid.has(uid) || seen.has(uid)) continue;
+      seen.add(uid);
+      out.push(uid);
+    }
+    return out;
+  }
+
+  function resolveCollabGroupId(units, preferredId) {
+    if (!Array.isArray(units) || !units.length) return null;
+    const groups = getCollabGroups();
+    const match = findCollabGroupByUnits(groups, units);
+    if (match) return match.id;
+    return preferredId || null;
+  }
+
+  function rebuildGameFromBase() {
+    const src = baseRawSet || globalThis.SET19;
+    if (!src) return;
+    const validCollab = sanitizeCollabUnits(state.collabUnits);
+    state.collabUnits = validCollab;
+    state.collabGroupId = resolveCollabGroupId(validCollab, state.collabGroupId);
+    const overlaid = applyCollabOverlay(src, validCollab);
+    setGame(overlaid, !!customSet);
+    appliedCollabKey = collabUnitsKey(validCollab);
+  }
+
+  function ensureCollabOverlay() {
+    const validCollab = sanitizeCollabUnits(state.collabUnits);
+    state.collabUnits = validCollab;
+    state.collabGroupId = resolveCollabGroupId(validCollab, state.collabGroupId);
+    if (collabUnitsKey(validCollab) !== appliedCollabKey) {
+      rebuildGameFromBase();
+    }
   }
 
   function normalizeState() {
@@ -389,8 +452,13 @@ export function createStore() {
 
     if (saved.custom && saved.custom.units) {
       try {
+        baseRawSet = saved.custom;
+        customSet = baseRawSet;
         setGame(saved.custom, true);
+        appliedCollabKey = "";
       } catch {
+        baseRawSet = globalThis.SET19;
+        customSet = null;
         ui.notice = "已保存的自定义赛季数据无效，已使用内置数据。";
       }
     }
@@ -436,6 +504,7 @@ export function createStore() {
     next.trackerMaxLevel = clamp(Number(next.trackerMaxLevel) || 10, 1, 10);
 
     state = next;
+    ensureCollabOverlay();
     normalizeState();
 
     const missingIds = Object.keys(missing.units).concat(Object.keys(missing.items));
@@ -922,10 +991,11 @@ export function createStore() {
       return DIRTY_BOARD | DIRTY_INSPECTOR | DIRTY_EQUIP | DIRTY_TRAITS | DIRTY_POP;
     }
 
-    if (t === "add-unit" || t === "remove-unit" || t === "context-unit" || t === "apply-plan" || t === "reset") {
+    if (t === "reset") return DIRTY_ALL;
+
+    if (t === "add-unit" || t === "remove-unit" || t === "context-unit" || t === "apply-plan") {
       let mask = DIRTY_BOARD | DIRTY_INSPECTOR | DIRTY_POP | DIRTY_TRAITS | DIRTY_EQUIP | DIRTY_LIB_STATE;
       if (prevState.level !== nextState.level) mask |= DIRTY_HEADER;
-      if (t === "reset") mask |= DIRTY_HEADER;
       return mask;
     }
 
@@ -1030,6 +1100,7 @@ export function createStore() {
     ui.selected = null;
     ui.preview = null;
     analysis.previewDiff = null;
+    ensureCollabOverlay();
     normalizeState();
     analysis.loosePlan = computeQuickLoosePlan();
     save();
@@ -1077,8 +1148,16 @@ export function createStore() {
       return false;
     }
 
+    if (action.type === "reset" && ((prevState.collabUnits && prevState.collabUnits.length) || prevState.collabGroupId)) {
+      r.state = Object.assign({}, r.state, { collabUnits: [], collabGroupId: null });
+      r.changed = true;
+    }
+
     if (r.changed && prevSnap) pushUndo(prevSnap);
     state = r.state;
+    if (action.type === "reset") {
+      ensureCollabOverlay();
+    }
     if (action.type !== "reset" && (ui.canUndoReset || lastResetSnapshot)) {
       if (resetUndoTimer != null) {
         clearTimeout(resetUndoTimer);
@@ -1121,6 +1200,58 @@ export function createStore() {
 
   function setSettings(settings) {
     return act({ type: "update-settings", settings });
+  }
+
+  function setCollabUnits(units, groupId) {
+    if (!game) return false;
+    const nextUnits = sanitizeCollabUnits(units);
+    const nextGroupId = resolveCollabGroupId(nextUnits, groupId || null);
+    const curKey = collabUnitsKey(state.collabUnits);
+    const nextKey = collabUnitsKey(nextUnits);
+    if (curKey === nextKey && (state.collabGroupId || null) === (nextGroupId || null)) {
+      return false;
+    }
+    pushUndo(snapshotState(state));
+    clearAllPendingBans();
+    state = Object.assign({}, state, {
+      collabUnits: nextUnits,
+      collabGroupId: nextGroupId
+    });
+    if (ui.canUndoReset || lastResetSnapshot) {
+      if (resetUndoTimer != null) {
+        clearTimeout(resetUndoTimer);
+        resetUndoTimer = null;
+      }
+      lastResetSnapshot = null;
+      ui.canUndoReset = false;
+    }
+    if (ui.notice) {
+      ui.notice = "";
+      emit(DIRTY_NOTICE);
+    }
+    ensureCollabOverlay();
+    ui.preview = null;
+    analysis.previewDiff = null;
+    analysis.loosePlan = computeQuickLoosePlan();
+    save();
+    scheduleAnalyze();
+    emit(DIRTY_ALL);
+    return true;
+  }
+
+  function setCollabGroup(groupOrNull) {
+    if (!groupOrNull) {
+      return setCollabUnits([], null);
+    }
+    if (typeof groupOrNull === "string") {
+      const found = getCollabGroups().find((g) => g.id === groupOrNull);
+      if (!found) return false;
+      return setCollabUnits(found.units || [], found.id);
+    }
+    if (typeof groupOrNull === "object") {
+      return setCollabUnits(groupOrNull.units || [], groupOrNull.id || null);
+    }
+    return false;
   }
 
   function selectUnit(unitId) {
@@ -1329,16 +1460,27 @@ export function createStore() {
         if (posById[e.id]) e.position = posById[e.id];
       });
     }
+    const rawCollabUnits = comp.collabGroup && Array.isArray(comp.collabGroup.units)
+      ? comp.collabGroup.units
+      : (Array.isArray(comp.collabUnits) ? comp.collabUnits : []);
+    const nextCollabUnits = sanitizeCollabUnits(rawCollabUnits);
+    const nextCollabGroupId = resolveCollabGroupId(
+      nextCollabUnits,
+      (comp.collabGroup && comp.collabGroup.id) || comp.collabGroupId || null
+    );
     state = Object.assign(freshState(), {
       level: clamp(Number(comp.level) || 8, 1, 10),
       mode: comp.mode === "reroll" || comp.mode === "fast8" ? comp.mode : "auto",
       viewMode: "normal",
       allowLocked: true,
-      board: validEntries
+      board: validEntries,
+      collabUnits: nextCollabUnits,
+      collabGroupId: nextCollabGroupId
     });
     ui.selected = null;
     ui.preview = null;
     analysis.previewDiff = null;
+    ensureCollabOverlay();
     normalizeState();
     analysis.loosePlan = computeQuickLoosePlan();
     save();
@@ -1462,7 +1604,12 @@ export function createStore() {
 
   function useSet(raw, custom) {
     clearAllPendingBans();
-    setGame(raw, custom);
+    baseRawSet = raw;
+    customSet = custom ? baseRawSet : null;
+    state.collabUnits = sanitizeCollabUnits(state.collabUnits);
+    state.collabGroupId = resolveCollabGroupId(state.collabUnits, state.collabGroupId);
+    setGame(applyCollabOverlay(baseRawSet, state.collabUnits), custom);
+    appliedCollabKey = collabUnitsKey(state.collabUnits);
     state.board = state.board
       .map((e) => ({ id: e.id, star: e.star, mark: e.mark, position: null, items: [] }))
       .filter((e) => !!game.byId[e.id]);
@@ -1533,10 +1680,13 @@ export function createStore() {
     state.focusId = null;
     state.level = 8;
     state.extraSlots = 0;
+    state.collabUnits = [];
+    state.collabGroupId = null;
     ui.selected = null;
     ui.preview = null;
     ui.emblemPromptDismissed = false;
     analysis.previewDiff = null;
+    ensureCollabOverlay();
     normalizeState();
     analysis.loosePlan = computeQuickLoosePlan();
     save();
@@ -1555,7 +1705,9 @@ export function createStore() {
       !!state.unlockTargetId ||
       !!state.focusId ||
       (state.extraSlots || 0) > 0 ||
-      (state.targetTraitCount || 0) > 0;
+      (state.targetTraitCount || 0) > 0 ||
+      (state.collabUnits && state.collabUnits.length > 0) ||
+      !!state.collabGroupId;
     const snap = hasContent ? JSON.parse(JSON.stringify(state)) : null;
     const ok = act({ type: "reset" });
     if (!ok) return false;
@@ -1632,6 +1784,7 @@ export function createStore() {
     if (decoded.format === "official" || importedBoard.every((e) => !e.position)) {
       applyTacticalPlacement(importedBoard);
     }
+    const nextCollabUnits = sanitizeCollabUnits(d.collabUnits);
     state = Object.assign(freshState(), {
       level: d.level,
       extraSlots: d.extraSlots,
@@ -1646,11 +1799,14 @@ export function createStore() {
       prismatic: Object.assign({}, d.prismatic),
       traitTargets: Object.assign({}, d.traitTargets),
       bannedIds: Object.assign({}, d.bannedIds),
-      targetTraitCount: d.targetTraitCount
+      targetTraitCount: d.targetTraitCount,
+      collabUnits: nextCollabUnits,
+      collabGroupId: resolveCollabGroupId(nextCollabUnits, null)
     });
     ui.selected = null;
     ui.preview = null;
     analysis.previewDiff = null;
+    ensureCollabOverlay();
     normalizeState();
     analysis.loosePlan = computeQuickLoosePlan();
     save();
@@ -1701,7 +1857,10 @@ export function createStore() {
     if (typeof document !== "undefined") {
       document.documentElement.dataset.theme = ui.theme;
     }
-    setGame(globalThis.SET19, false);
+    baseRawSet = globalThis.SET19;
+    customSet = null;
+    setGame(baseRawSet, false);
+    appliedCollabKey = "";
     load();
     let loadedFromShare = false;
     if (typeof location !== "undefined") {
@@ -1753,6 +1912,8 @@ export function createStore() {
     isCustomSet: () => !!customSet,
     act,
     setSettings,
+    setCollabUnits,
+    setCollabGroup,
     selectUnit,
     setTheme,
     getTheme,

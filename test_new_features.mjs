@@ -38,7 +38,9 @@ import {
   getCollabPoolIds,
   filterCollabGroups,
   suggestDiscriminatingUnits,
-  scoreGroupsFromDetections
+  scoreGroupsFromDetections,
+  applyCollabOverlay,
+  findCollabGroupByUnits
 } from "./src/logic/collab-matcher.js";
 import {
   sampleInnerPatch,
@@ -1251,6 +1253,217 @@ test("avatar-ocr + bitmask DP: segments tooltip portrait strip & locks exact Col
   assert.equal(ranked[0].group.id, targetGroup.id, "bitmask DP locks exact Collab group #1");
   assert.ok(ranked[0].meanSim > 0.75, "high mean visual similarity: " + ranked[0].meanSim);
   assert.ok(ranked[0].totalScore - ranked[1].totalScore > 0.1, "clear separation from runner-up");
+});
+
+test("Issue #3: applyCollabOverlay activates 合奏 across evaluate/recommend/track/reorg/unlock without mutating SET19", () => {
+  const sSandbox = { window: {} };
+  vm.createContext(sSandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, "season_data.js"), "utf8"), sSandbox);
+  const groups = sSandbox.window.SEASON_DATA.collab.groups;
+  const targetGroup = groups.find((g) =>
+    g.units.includes("DA_Lillia19") &&
+    g.units.includes("DA_Yunara19") &&
+    g.units.includes("DA_Ezreal19") &&
+    g.units.includes("DA_Galio19") &&
+    g.units.includes("DA_Garen19")
+  );
+  assert.ok(targetGroup, "C02 Lillia/Yunara/Ezreal/Galio/Garen group exists");
+  assert.equal(findCollabGroupByUnits(groups, [...targetGroup.units].reverse()).id, targetGroup.id);
+
+  // Snapshot original SET19 invariants before overlay
+  const origCollabChampions = plain(data.traits.find((t) => t.id === "DA_Collab19").champions);
+  const origGalioTraits = plain(data.units.find((u) => u.id === "DA_Galio19").traits);
+  const origGarenTraits = plain(data.units.find((u) => u.id === "DA_Garen19").traits);
+  const origLilliaTraits = plain(data.units.find((u) => u.id === "DA_Lillia19").traits);
+  assert.deepEqual(origCollabChampions, ["DA_Sona19"]);
+  assert.equal(origGalioTraits.includes("DA_Collab19"), false);
+
+  const overlaidRaw = applyCollabOverlay(data, targetGroup.units);
+  assert.notEqual(overlaidRaw, data, "returns a cloned set object");
+
+  // SET19 must remain completely unmutated
+  assert.deepEqual(plain(data.traits.find((t) => t.id === "DA_Collab19").champions), origCollabChampions);
+  assert.deepEqual(plain(data.units.find((u) => u.id === "DA_Galio19").traits), origGalioTraits);
+  assert.deepEqual(plain(data.units.find((u) => u.id === "DA_Garen19").traits), origGarenTraits);
+  assert.deepEqual(plain(data.units.find((u) => u.id === "DA_Lillia19").traits), origLilliaTraits);
+
+  const overlaidGame = sandbox.TFT.create(sandbox.TFT.normalizeSet(overlaidRaw));
+  const collabTrait = overlaidGame.traitById.DA_Collab19;
+  for (const uid of [...targetGroup.units, "DA_Sona19"]) {
+    assert.ok(overlaidGame.byId[uid].traits.includes("DA_Collab19"), `${uid} gains DA_Collab19`);
+    assert.ok(overlaidGame.byId[uid].traitNames.includes("合奏"), `${uid} gains 合奏 traitName`);
+    assert.ok(collabTrait.champions.includes(uid), `DA_Collab19 champions includes ${uid}`);
+  }
+  assert.equal(overlaidGame.byId.DA_Galio19.traits.filter((t) => t === "DA_Collab19").length, 1, "deduped traits");
+
+  // Exact Issue #3 board (9 units with Galio/Garen/Lillia) + 8-unit Smeech check
+  const issue3Board9 = [
+    { id: "DA_Leona19", star: 1, items: [] },
+    { id: "DA_Galio19", star: 2, items: [] },
+    { id: "DA_Garen19", star: 2, mark: "tank", items: [] },
+    { id: "DA_Lillia19", star: 2, items: [] },
+    { id: "DA_Sett19", star: 2, items: [] },
+    { id: "DA_Ahri19", star: 1, mark: "carry", items: [] },
+    { id: "DA_Bard19", star: 1, items: [] },
+    { id: "DA_Ziggs19", star: 1, items: [] },
+    { id: "DA_Mel19", star: 1, mark: "carry2", items: [] }
+  ];
+  const ev9 = overlaidGame.evaluate(issue3Board9, { level: 9, emblems: {}, prismatic: {} }, null);
+  const collabDetail = ev9.traits.find((t) => t.id === "DA_Collab19");
+  assert.ok(collabDetail && collabDetail.count === 3 && collabDetail.best && collabDetail.best.need === 3, "合奏 activates at 3 on Issue #3 board");
+  assert.equal(collabDetail.kind, "class");
+
+  // Dropping Mel leaves 7 active non-solo traits without Collab vs 8 WITH Collab (Smeech threshold)
+  const board8 = issue3Board9.slice(0, 8);
+  const nonSoloBase8 = game.evaluate(board8, { level: 9, emblems: {}, prismatic: {} }, null).traits.filter((t) => t.best && t.kind !== "solo").length;
+  const nonSoloCollab8 = overlaidGame.evaluate(board8, { level: 9, emblems: {}, prismatic: {} }, null).traits.filter((t) => t.best && t.kind !== "solo").length;
+  assert.equal(nonSoloBase8, 7);
+  assert.equal(nonSoloCollab8, 8, "合奏 counts as 8th active non-solo trait");
+
+  // Partial board with Galio/Garen/Lillia (Collab 3 active) + Smeech unlock / targetTraitCount=8
+  const partialBoard = [
+    { id: "DA_Leona19", star: 1, items: [] },
+    { id: "DA_Galio19", star: 2, items: [] },
+    { id: "DA_Garen19", star: 2, items: [] },
+    { id: "DA_Lillia19", star: 2, items: [] },
+    { id: "DA_Sett19", star: 2, items: [] },
+    { id: "DA_Ahri19", star: 1, items: [] }
+  ];
+  const unlockCtx = buildUnlockContext(
+    freshState({ unlockTargetId: "DA_Smeech19", level: 9 }),
+    overlaidGame,
+    partialBoard,
+    { level: 9, allowLocked: true }
+  );
+  assert.equal(unlockCtx.active, true);
+  assert.equal(unlockCtx.needsMiniTrack, true);
+  assert.equal(unlockCtx.miniTrackGoal, 8);
+
+  const rec = overlaidGame.recommend(partialBoard, { level: 9, targetTraitCount: 8, allowLocked: true });
+  assert.ok(rec.traits.some((t) => t.id === "DA_Collab19" && t.best && t.best.need === 3));
+  assert.ok(rec.plans.length > 0 && rec.plans[0].traits.some((s) => s.includes("合奏")), "recommend() plans factor 合奏");
+
+  // recommend() on 2/5 Collab (Galio + Garen) offers Yunara/Ezreal/Lillia to activate Collab 3
+  const rec2 = overlaidGame.recommend([{ id: "DA_Galio19", star: 2, items: [] }, { id: "DA_Garen19", star: 2, items: [] }], { level: 8, allowLocked: true });
+  assert.ok(rec2.next.some((r) => ["DA_Yunara19", "DA_Ezreal19", "DA_Lillia19"].includes(r.id)), "recommends Collab 3 completion");
+
+  // track() uses 合奏 to reach 8 non-solo traits in <= 2 adds
+  const trk = overlaidGame.track(partialBoard, { level: 9, allowLocked: true }, { targetTraitCount: 8, maxLevel: 9, requireBoardRelatedLocked: true });
+  let snap = trk.step(12000);
+  while (!snap.done) snap = trk.step(12000);
+  assert.ok(snap.plans.length > 0 && snap.plans[0].adds.length <= 2, "track() leverages 合奏 to reach 8 traits quickly");
+  assert.ok(snap.plans[0].traits.some((s) => s.includes("合奏")), "track() result lists 合奏");
+
+  // reorg-planner factors 合奏 when targeting DA_Collab19 or targetTraitCount=8
+  const reorgCollab = planBoardReorg(partialBoard, { level: 9, allowLocked: true }, overlaidGame, { targetTraitCount: 8 });
+  assert.equal(reorgCollab.status, "ok");
+  assert.ok(reorgCollab.plans[0].activeTraits >= 8);
+  const reorg5 = planBoardReorg([{ id: "DA_Galio19", star: 2 }, { id: "DA_Garen19", star: 2 }], { level: 8, allowLocked: true }, overlaidGame, { traitTargets: { DA_Collab19: 5 } });
+  assert.equal(reorg5.status, "ok");
+  assert.equal(reorg5.plans[0].adds.length, 3);
+});
+
+test("Issue #3: store setCollabGroup preserves board, supports Ctrl+Z undo/redo, share-codec round-trip, reset, and reverts cleanly", () => {
+  const sSandbox = { window: {} };
+  vm.createContext(sSandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, "season_data.js"), "utf8"), sSandbox);
+  const groups = sSandbox.window.SEASON_DATA.collab.groups;
+  const targetGroup = groups.find((g) => g.id === "C02");
+  assert.ok(targetGroup);
+
+  const targetUnits = plain(targetGroup.units);
+
+  globalThis.SET19 = data;
+  globalThis.SEASON_DATA = sSandbox.window.SEASON_DATA;
+  globalThis.TFT = sandbox.TFT;
+  globalThis.TFTBoard = sandbox.TFTBoard;
+  globalThis.TFTAssess = sandbox.TFTAssess;
+
+  const store = createStore();
+  store.init();
+  store.resetAll();
+
+  // Place Galio, Garen, Lillia + set Smeech unlock target
+  store.addFirstFree("DA_Galio19");
+  store.addFirstFree("DA_Garen19");
+  store.addFirstFree("DA_Lillia19");
+  store.setUnlockTarget("DA_Smeech19");
+  assert.equal(store.traitCounts().DA_Collab19 || 0, 0, "before Collab selection DA_Collab19 is 0");
+
+  // Activate lobby Collab WITHOUT clearing existing board
+  assert.equal(store.setCollabGroup(targetGroup), true);
+  assert.equal(store.getState().board.length, 3, "existing board preserved");
+  assert.equal(store.getState().unlockTargetId, "DA_Smeech19", "unlock target preserved");
+  assert.deepEqual(plain(store.getState().collabUnits), targetUnits);
+  assert.equal(store.getState().collabGroupId, targetGroup.id);
+  assert.equal(store.traitCounts().DA_Collab19, 3, "traitCounts immediately reflects 合奏 3");
+  assert.ok(store.getGame().byId.DA_Galio19.traits.includes("DA_Collab19"));
+
+  // Share-codec round-trip preserves lobby Collab
+  const shareCode = store.getShareCode();
+  const decoded = decodeShareInput(shareCode, store.getGame());
+  assert.equal(decoded.error, null);
+  assert.deepEqual(plain(decoded.state.collabUnits), targetUnits);
+
+  // Ctrl+Z undo reverts Collab overlay back to Sona-only while keeping the 3 units
+  assert.equal(store.undo(), true);
+  assert.equal(store.getState().board.length, 3);
+  assert.deepEqual(plain(store.getState().collabUnits), []);
+  assert.equal(store.traitCounts().DA_Collab19 || 0, 0);
+  assert.equal(store.getGame().byId.DA_Galio19.traits.includes("DA_Collab19"), false);
+  assert.deepEqual(plain(store.getGame().traitById.DA_Collab19.champions), ["DA_Sona19"]);
+
+  // Redo re-applies Collab overlay
+  assert.equal(store.redo(), true);
+  assert.equal(store.traitCounts().DA_Collab19, 3);
+  assert.ok(store.getGame().byId.DA_Galio19.traits.includes("DA_Collab19"));
+
+  // Clear Collab -> cleanly reverts DA_Collab19 back to Sona-only
+  assert.equal(store.setCollabGroup(null), true);
+  assert.equal(store.getState().board.length, 3);
+  assert.deepEqual(plain(store.getState().collabUnits), []);
+  assert.equal(store.getState().collabGroupId, null);
+  assert.deepEqual(plain(store.getGame().traitById.DA_Collab19.champions), ["DA_Sona19"]);
+  assert.equal(store.getGame().byId.DA_Galio19.traits.includes("DA_Collab19"), false);
+
+  // Importing shareCode from earlier re-applies the Collab overlay cleanly
+  const imp = store.importShareText(shareCode);
+  assert.equal(imp.ok, true);
+  assert.deepEqual(plain(store.getState().collabUnits), targetUnits);
+  assert.equal(store.traitCounts().DA_Collab19, 3);
+
+  // resetAll() clears Collab + reverts game, and Ctrl+Z restores it cleanly
+  assert.equal(store.resetAll(), true);
+  assert.deepEqual(plain(store.getState().collabUnits), []);
+  assert.deepEqual(plain(store.getGame().traitById.DA_Collab19.champions), ["DA_Sona19"]);
+  assert.equal(store.undo(), true);
+  assert.deepEqual(plain(store.getState().collabUnits), targetUnits);
+  assert.equal(store.traitCounts().DA_Collab19, 3);
+
+  // useBundled() re-applies overlay cleanly when Collab is active
+  store.useBundled();
+  assert.deepEqual(plain(store.getState().collabUnits), targetUnits);
+  assert.ok(store.getGame().byId.DA_Galio19.traits.includes("DA_Collab19"));
+
+  // loadMetaComp with collabGroup activates that group cleanly
+  const otherGroup = groups.find((g) => g.id !== targetGroup.id);
+  const otherUnits = plain(otherGroup.units);
+  store.loadMetaComp({
+    title: "合奏测试",
+    level: 8,
+    mode: "auto",
+    units: otherUnits.map((id) => ({ id, star: 2, items: [] })),
+    collabGroup: otherGroup
+  });
+  assert.equal(store.getState().collabGroupId, otherGroup.id);
+  assert.deepEqual(plain(store.getState().collabUnits), otherUnits);
+  assert.equal(store.traitCounts().DA_Collab19, otherUnits.length);
+  assert.equal(store.getGame().byId[targetUnits[0]].traits.includes("DA_Collab19"), otherUnits.includes(targetUnits[0]));
+
+  // SET19 global was never mutated
+  assert.deepEqual(plain(data.traits.find((t) => t.id === "DA_Collab19").champions), ["DA_Sona19"]);
+  assert.equal(data.units.find((u) => u.id === "DA_Galio19").traits.includes("DA_Collab19"), false);
+  delete globalThis.SEASON_DATA;
 });
 
 console.log(`All ${passed} new feature tests passed!`);

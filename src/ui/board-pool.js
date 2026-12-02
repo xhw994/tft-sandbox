@@ -538,7 +538,7 @@ export function mountBoardPool(store) {
     const focused = state.focusId === e.id;
     const role = store.roleLabel(e.id, e.mark);
     const items = Array.isArray(e.items) ? e.items : [];
-    const key = [e.id, e.star, e.mark || "", role, pos.row, pos.col, focused ? 1 : 0, oneStarCount, items.join(",")].join("|");
+    const key = [ui.setVersion, e.id, e.star, e.mark || "", role, pos.row, pos.col, focused ? 1 : 0, oneStarCount, items.join(",")].join("|");
     if (key === prevInspectorKey) return;
     prevInspectorKey = key;
 

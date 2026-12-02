@@ -411,6 +411,11 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       keepCost: keepCostOf(e, game, safeCtx, targetTraitSet, labels)
     };
   });
+  const maxUnitNonSolo = (game.data.units || []).reduce((mx, u) => {
+    const cnt = (u && Array.isArray(u.traits) ? u.traits : [])
+      .filter((tid) => game.traitById[tid] && game.traitById[tid].kind !== "solo").length;
+    return Math.max(mx, cnt);
+  }, 3);
   const totalKeepValue = boardMeta.reduce((s, m) => s + m.keepCost, 0);
 
   function searchAtLevel(level) {
@@ -501,8 +506,8 @@ export function planBoardReorg(boardInput, ctx, game, options = {}) {
       if (remSlots === 0) return;
 
       if (countGoal > 0 && typeof game.track === "function") {
-        // Fast upper bound: each added unit carries at most 3 non-solo traits
-        if (keptActive + remSlots * 3 < countGoal) return;
+        // Fast upper bound: each added unit carries at most maxUnitNonSolo non-solo traits
+        if (keptActive + remSlots * maxUnitNonSolo < countGoal) return;
         for (let t = 0; t < T; t++) {
           if (defs[t] > remSlots) return;
         }

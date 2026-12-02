@@ -149,6 +149,10 @@ export function mountDragAndPopover(store) {
     const curText = detail && detail.count
       ? `当前 ${detail.count}${t.countMode === "stars" ? "★" : ""}`
       : kindLabel;
+    const collabUnits = id === "DA_Collab19" && Array.isArray(state.collabUnits) ? state.collabUnits : [];
+    const collabLine = collabUnits.length
+      ? `<div class="tip-meta"><div>本局成员：${esc(collabUnits.map((uid) => (game.byId && game.byId[uid] ? game.byId[uid].display : uid)).join(" · "))}</div></div>`
+      : "";
 
     return (
       `<div class="tip-head">` +
@@ -160,7 +164,8 @@ export function mountDragAndPopover(store) {
       pinClose +
       `</div>` +
       (t.desc ? `<p class="tip-desc">${esc(t.desc)}</p>` : "") +
-      (bps ? `<div class="tip-meta">${bps}</div>` : "")
+      (bps ? `<div class="tip-meta">${bps}</div>` : "") +
+      collabLine
     );
   }
 

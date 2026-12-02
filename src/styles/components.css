@@ -217,6 +217,29 @@
     border-color: var(--accent);
     color: var(--accent);
   }
+  .btn.icon-btn.is-season.has-active-collab {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .btn.icon-btn.is-season.has-active-collab:hover:not(:disabled) {
+    filter: brightness(1.06);
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .btn.icon-btn.has-active-collab::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    border: 1.5px solid var(--bg-surface);
+    pointer-events: none;
+  }
   .btn.icon-btn[data-icon-tip]::after {
     content: attr(data-icon-tip);
     position: absolute;

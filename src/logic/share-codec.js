@@ -95,6 +95,18 @@ export function encodeShareCode(state, game) {
     if (bn.length) payload.n = bn;
   }
   if ((state.targetTraitCount | 0) > 0) payload.g = state.targetTraitCount | 0;
+  if (Array.isArray(state.collabUnits) && state.collabUnits.length) {
+    const seenCollab = new Set();
+    const cu = [];
+    for (let i = 0; i < state.collabUnits.length; i++) {
+      const uid = state.collabUnits[i];
+      if (typeof uid === "string" && uid && !seenCollab.has(uid)) {
+        seenCollab.add(uid);
+        cu.push(uid);
+      }
+    }
+    if (cu.length) payload.c = cu;
+  }
 
   return `TFT${setNum}:${toBase64Url(JSON.stringify(payload))}`;
 }
@@ -260,6 +272,16 @@ export function decodeShareInput(raw, game) {
 
   const focusId = typeof parsed.f === "string" && seenUnits.has(parsed.f) ? parsed.f : null;
   const unlockTargetId = typeof parsed.u === "string" && byId[parsed.u] && byId[parsed.u].unlock ? parsed.u : null;
+  const collabUnits = [];
+  const seenCollab = new Set();
+  if (Array.isArray(parsed.c)) {
+    parsed.c.forEach((uid) => {
+      if (typeof uid === "string" && byId[uid] && !seenCollab.has(uid)) {
+        seenCollab.add(uid);
+        collabUnits.push(uid);
+      }
+    });
+  }
 
   return {
     error: null,
@@ -278,7 +300,8 @@ export function decodeShareInput(raw, game) {
       prismatic,
       traitTargets,
       bannedIds,
-      targetTraitCount: Math.max(0, Math.min(15, Number(parsed.g) | 0))
+      targetTraitCount: Math.max(0, Math.min(15, Number(parsed.g) | 0)),
+      collabUnits
     }
   };
 }

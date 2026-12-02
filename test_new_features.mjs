@@ -465,10 +465,10 @@ test("unlock-planner: Aphelios mode=any satisfied when either key is 2*", () => 
   assert.equal(ctx.prereqActions.length, 0);
 });
 
-test("unlock-planner: Smeech parses 8 non-solo traits and enables mini-track at level 9", () => {
+test("unlock-planner: Smeech parses 9 non-solo traits and enables mini-track at level 9", () => {
   const meta = parseUnlockMeta(game.byId.DA_Smeech19, game);
   assert.equal(meta.minLevel, 9);
-  assert.equal(meta.reqTraitCount, 8);
+  assert.equal(meta.reqTraitCount, 9);
 
   const ctx = buildUnlockContext(
     freshState({ unlockTargetId: "DA_Smeech19" }),
@@ -478,7 +478,7 @@ test("unlock-planner: Smeech parses 8 non-solo traits and enables mini-track at 
   );
   assert.equal(ctx.active, true);
   assert.equal(ctx.needsMiniTrack, true);
-  assert.equal(ctx.miniTrackGoal, 8);
+  assert.equal(ctx.miniTrackGoal, 9);
   assert.equal(ctx.miniTrackMaxLevel, 9);
   assert.equal(ctx.virtualCtx.level, 9);
   assert.equal(ctx.virtualCtx.focusId, "DA_Smeech19");
@@ -1313,14 +1313,14 @@ test("Issue #3: applyCollabOverlay activates 合奏 across evaluate/recommend/tr
   assert.ok(collabDetail && collabDetail.count === 3 && collabDetail.best && collabDetail.best.need === 3, "合奏 activates at 3 on Issue #3 board");
   assert.equal(collabDetail.kind, "class");
 
-  // Dropping Mel leaves 7 active non-solo traits without Collab vs 8 WITH Collab (Smeech threshold)
+  // Dropping Mel leaves 7 active non-solo traits without Collab vs 8 WITH Collab
   const board8 = issue3Board9.slice(0, 8);
   const nonSoloBase8 = game.evaluate(board8, { level: 9, emblems: {}, prismatic: {} }, null).traits.filter((t) => t.best && t.kind !== "solo").length;
   const nonSoloCollab8 = overlaidGame.evaluate(board8, { level: 9, emblems: {}, prismatic: {} }, null).traits.filter((t) => t.best && t.kind !== "solo").length;
   assert.equal(nonSoloBase8, 7);
-  assert.equal(nonSoloCollab8, 8, "合奏 counts as 8th active non-solo trait");
+  assert.equal(nonSoloCollab8, 8, "合奏 counts as +1 active non-solo trait");
 
-  // Partial board with Galio/Garen/Lillia (Collab 3 active) + Smeech unlock / targetTraitCount=8
+  // Partial board with Galio/Garen/Lillia (Collab 3 active) + Smeech unlock (9 traits) / targetTraitCount=9
   const partialBoard = [
     { id: "DA_Leona19", star: 1, items: [] },
     { id: "DA_Galio19", star: 2, items: [] },
@@ -1337,9 +1337,9 @@ test("Issue #3: applyCollabOverlay activates 合奏 across evaluate/recommend/tr
   );
   assert.equal(unlockCtx.active, true);
   assert.equal(unlockCtx.needsMiniTrack, true);
-  assert.equal(unlockCtx.miniTrackGoal, 8);
+  assert.equal(unlockCtx.miniTrackGoal, 9);
 
-  const rec = overlaidGame.recommend(partialBoard, { level: 9, targetTraitCount: 8, allowLocked: true });
+  const rec = overlaidGame.recommend(partialBoard, { level: 9, targetTraitCount: 9, allowLocked: true });
   assert.ok(rec.traits.some((t) => t.id === "DA_Collab19" && t.best && t.best.need === 3));
   assert.ok(rec.plans.length > 0 && rec.plans[0].traits.some((s) => s.includes("合奏")), "recommend() plans factor 合奏");
 
@@ -1347,17 +1347,17 @@ test("Issue #3: applyCollabOverlay activates 合奏 across evaluate/recommend/tr
   const rec2 = overlaidGame.recommend([{ id: "DA_Galio19", star: 2, items: [] }, { id: "DA_Garen19", star: 2, items: [] }], { level: 8, allowLocked: true });
   assert.ok(rec2.next.some((r) => ["DA_Yunara19", "DA_Ezreal19", "DA_Lillia19"].includes(r.id)), "recommends Collab 3 completion");
 
-  // track() uses 合奏 to reach 8 non-solo traits in <= 2 adds
-  const trk = overlaidGame.track(partialBoard, { level: 9, allowLocked: true }, { targetTraitCount: 8, maxLevel: 9, requireBoardRelatedLocked: true });
+  // track() uses 合奏 to reach 9 non-solo traits (Smeech threshold) at level 9
+  const trk = overlaidGame.track(partialBoard, { level: 9, allowLocked: true }, { targetTraitCount: 9, maxLevel: 9, requireBoardRelatedLocked: true });
   let snap = trk.step(12000);
   while (!snap.done) snap = trk.step(12000);
-  assert.ok(snap.plans.length > 0 && snap.plans[0].adds.length <= 2, "track() leverages 合奏 to reach 8 traits quickly");
+  assert.ok(snap.plans.length > 0 && snap.plans[0].adds.length <= 3, "track() leverages 合奏 to reach 9 traits within Lv9 cap");
   assert.ok(snap.plans[0].traits.some((s) => s.includes("合奏")), "track() result lists 合奏");
 
-  // reorg-planner factors 合奏 when targeting DA_Collab19 or targetTraitCount=8
-  const reorgCollab = planBoardReorg(partialBoard, { level: 9, allowLocked: true }, overlaidGame, { targetTraitCount: 8 });
+  // reorg-planner factors 合奏 when targeting DA_Collab19 or targetTraitCount=9
+  const reorgCollab = planBoardReorg(partialBoard, { level: 9, allowLocked: true }, overlaidGame, { targetTraitCount: 9 });
   assert.equal(reorgCollab.status, "ok");
-  assert.ok(reorgCollab.plans[0].activeTraits >= 8);
+  assert.ok(reorgCollab.plans[0].activeTraits >= 9);
   const reorg5 = planBoardReorg([{ id: "DA_Galio19", star: 2 }, { id: "DA_Garen19", star: 2 }], { level: 8, allowLocked: true }, overlaidGame, { traitTargets: { DA_Collab19: 5 } });
   assert.equal(reorg5.status, "ok");
   assert.equal(reorg5.plans[0].adds.length, 3);

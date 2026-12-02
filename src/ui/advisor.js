@@ -429,7 +429,7 @@ export function mountAdvisor(store) {
           `<div class="plan-units">${addsHtml || '<span class="plan-sub">当前阵容已满足条件</span>'}</div>` +
           (traitsHtml ? `<div class="plan-traits">${traitsHtml}</div>` : "") +
           `<div class="plan-foot">` +
-          `<span class="plan-sub">激活 ${route.activeTraitCount || unlockPlan.miniTrackGoal || 8} 条羁绊</span>` +
+          `<span class="plan-sub">激活 ${route.activeTraitCount || unlockPlan.miniTrackGoal || 9} 条羁绊</span>` +
           `<div class="plan-btns">` +
           `<button type="button" class="btn sm${previewing ? " toggle-on" : ""}" data-preview-kind="unlock-route" data-preview-index="0">${previewing ? "预览中" : "预览路线"}</button>` +
           `<button type="button" class="btn sm primary" data-apply-kind="unlock-route" data-apply-index="0">应用路线</button>` +

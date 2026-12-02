@@ -504,6 +504,82 @@ test("unlock-planner: Zac parses trait names in 【...】 and full board cleanly
   assert.ok(game.capacity(ctx.virtualBoard, ctx.virtualCtx) >= game.slotsOf(ctx.virtualBoard));
 });
 
+test("unlock-planner: all 32 unlockables have clean zh_cn text and parse accurately", () => {
+  const jsonText = fs.readFileSync(path.join(root, "data", "set19.json"), "utf8");
+  const dataJsText = fs.readFileSync(path.join(root, "data.js"), "utf8");
+  assert.equal(jsonText.includes("\r"), false, "data/set19.json uses LF only");
+  assert.equal(dataJsText.includes("\r"), false, "data.js uses LF only");
+  assert.equal(dataJsText, "var SET19 = " + jsonText + ";\n", "data.js matches data/set19.json");
+
+  const unlockables = data.units.filter((u) => u.unlock);
+  assert.equal(unlockables.length, 32);
+  for (const u of unlockables) {
+    const meta = parseUnlockMeta(u, game);
+    assert.ok(meta.text && /[\u4e00-\u9fff]/.test(meta.text), `${u.id} missing zh_cn text: ${meta.text}`);
+    assert.equal(/<[^>]+>|\{\{[^}]*\}\}|%i:/.test(meta.text), false, `${u.id} has raw markup: ${meta.text}`);
+    const strippedAscii = meta.text.replace(/K\/DA/g, "");
+    assert.equal(/[A-Za-z]{2,}/.test(strippedAscii), false, `${u.id} has leftover English text: ${meta.text}`);
+    assert.equal(meta.reqUnits.some((r) => r.id === u.id), false, `${u.id} has self-reference in unlock.units`);
+  }
+
+  const smeech = parseUnlockMeta(game.byId.DA_Smeech19, game);
+  assert.equal(smeech.minLevel, 9);
+  assert.equal(smeech.reqTraitCount, 9);
+
+  const tibbers = parseUnlockMeta(game.byId.DA_Tibbers19, game);
+  assert.deepEqual(plain(tibbers.reqUnits), [{ id: "DA_Annie19", star: 2 }]);
+  assert.equal(tibbers.mode, "all");
+
+  const kobuko = parseUnlockMeta(game.byId.DA_Kobuko19, game);
+  assert.deepEqual(plain(kobuko.reqUnits), [{ id: "DA_Ziggs19", star: 2 }]);
+  assert.equal(kobuko.mode, "all");
+
+  const aphelios = parseUnlockMeta(game.byId.DA_Aphelios19, game);
+  assert.deepEqual(plain(aphelios.reqUnits), [{ id: "DA_Alune19", star: 2 }, { id: "DA_Yone19", star: 2 }]);
+  assert.equal(aphelios.mode, "any");
+
+  const zac = parseUnlockMeta(game.byId.DA_Zac19, game);
+  assert.equal(zac.minLevel, 7);
+  assert.deepEqual(zac.reqTraitIds, ["DA_OceanSong19", "DA_Juggernaut19"]);
+
+  const morde = parseUnlockMeta(game.byId.DA_Mordekaiser19, game);
+  assert.deepEqual(morde.reqTraitIds, ["DA_Pentakill19"]);
+  assert.ok(morde.text.includes("9独特星级"));
+
+  const vayne = parseUnlockMeta(game.byId.DA_Vayne19, game);
+  assert.equal(vayne.minLevel, 7);
+  assert.deepEqual(vayne.reqTraitIds, ["DA_DemonVision19", "DA_Trickshot19"]);
+
+  const sona = parseUnlockMeta(game.byId.DA_Sona19, game);
+  assert.equal(sona.minLevel, 10);
+  assert.deepEqual(sona.reqTraitIds, ["DA_Collab19"]);
+
+  const jinx = parseUnlockMeta(game.byId.DA_Jinx19, game);
+  assert.equal(jinx.minLevel, 7);
+  assert.deepEqual(jinx.reqTraitIds, ["DA_IonicSpark19", "DA_Hitmaker19"]);
+
+  const evelynn = parseUnlockMeta(game.byId.DA_Evelynn19, game);
+  assert.deepEqual(evelynn.reqTraitIds, ["DA_KDA19", "DA_Renegade19"]);
+
+  const yasuo = parseUnlockMeta(game.byId.DA_Yasuo19, game);
+  assert.equal(yasuo.minLevel, 7);
+  assert.deepEqual(yasuo.reqTraitIds, ["DA_TrueDamage19", "DA_Mosher19"]);
+
+  const samira = parseUnlockMeta(game.byId.DA_Samira19, game);
+  assert.deepEqual(samira.reqTraitIds, ["DA_Virtuosos19", "DA_Renegade19", "DA_Trickshot19"]);
+
+  const kayle = parseUnlockMeta(game.byId.DA_Kayle19, game);
+  assert.equal(kayle.minLevel, 7);
+  assert.deepEqual(kayle.reqTraitIds, ["DA_Pentakill19", "DA_Swiftstriker19"]);
+
+  const akaliTd = parseUnlockMeta(game.byId.DA_Akali_TrueDamage19, game);
+  assert.deepEqual(akaliTd.reqTraitIds, ["DA_TrueDamage19"]);
+  assert.ok(akaliTd.text.includes("320"));
+
+  const rakan = parseUnlockMeta(game.byId.DA_Rakan19, game);
+  assert.ok(rakan.text.includes("赢得4场战斗") && rakan.text.includes("输掉3场战斗"));
+});
+
 test("engine: Lv9 3-star 3-cost Malzahar (27g) is ok, while 3-star 1-cost (9g) stays behind", () => {
   const recMalz = game.recommend(
     [

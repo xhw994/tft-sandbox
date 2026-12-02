@@ -446,6 +446,8 @@ var TFT = (function () {
       "ionic spark": "DA_IonicSpark19",
       "离子火花粉丝": "DA_IonicSpark19",
       "hitmaker": "DA_Hitmaker19",
+      "制作人": "DA_Hitmaker19",
+      "音乐制作人": "DA_Hitmaker19",
       "裁决战士": "DA_Mosher19"
     };
 

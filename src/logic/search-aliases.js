@@ -117,7 +117,7 @@ export const TRAIT_ALIASES = {
   DA_GlitterBomb19: "gn gnlx 高能 高能流行",
   DA_Frontman19: "zc 主唱",
   DA_Juggernaut19: "zz 主宰",
-  DA_Hitmaker19: "zzr 制作人",
+  DA_Hitmaker19: "zzr yyzzr 制作人 音乐制作人",
   DA_Collab19: "hz 合奏",
   DA_Prodigy19: "tc 天才",
   DA_Encore19: "ak 安可",

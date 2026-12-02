@@ -1444,8 +1444,12 @@ test("Issue #3: store setCollabGroup preserves board, supports Ctrl+Z undo/redo,
   vm.createContext(sSandbox);
   vm.runInContext(fs.readFileSync(path.join(root, "season_data.js"), "utf8"), sSandbox);
   const groups = sSandbox.window.SEASON_DATA.collab.groups;
-  const targetGroup = groups.find((g) => g.id === "C02");
-  assert.ok(targetGroup);
+  const targetGroup = groups.find((g) =>
+    g.units.includes("DA_Galio19") &&
+    g.units.includes("DA_Garen19") &&
+    g.units.includes("DA_Lillia19")
+  );
+  assert.ok(targetGroup, "Galio/Garen/Lillia Collab group exists");
 
   const targetUnits = plain(targetGroup.units);
 

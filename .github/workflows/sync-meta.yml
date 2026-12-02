@@ -2,8 +2,8 @@ name: Sync Meta Comps
 
 on:
   schedule:
-    # Run daily at 04:00 UTC (12:00 CST) to keep S19 meta templates fresh automatically
-    - cron: "0 4 * * *"
+    # Run daily at 04:23 UTC (12:23 CST; off-minute avoids GitHub Actions :00 queue delays)
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:

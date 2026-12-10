@@ -5,8 +5,8 @@ window.META_COMPS = {
   "set": 19,
   "source": "MetaTFT (LIVE)",
   "sourceUrl": "https://www.metatft.com/comps",
-  "updatedAt": "2026-12-09",
-  "sampleGames": 38204211,
+  "updatedAt": "2026-12-10",
+  "sampleGames": 41688765,
   "plannerCodesSource": "MetaTFT Lookup (pbe)",
   "plannerCodes": {
     "DA_Ahri19": "3e9",
@@ -114,10 +114,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 3.97,
-      "top4Rate": 59.3,
-      "winRate": 19.2,
-      "games": 3235692,
+      "avgPlace": 3.98,
+      "top4Rate": 59.2,
+      "winRate": 19,
+      "games": 3626796,
       "units": [
         {
           "id": "DA_Vladimir19",
@@ -228,17 +228,17 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 8,
       "mode": "auto",
-      "avgPlace": 3.99,
-      "top4Rate": 60.1,
-      "winRate": 16.4,
-      "games": 1943367,
+      "avgPlace": 4.02,
+      "top4Rate": 59.5,
+      "winRate": 16.2,
+      "games": 2149462,
       "units": [
         {
           "id": "DA_Alune19",
           "star": 2,
           "items": [
+            "DA_BlueBuff",
             "DA_Morellonomicon",
-            "DA_SpearOfShojin",
             "DA_VoidStaff"
           ]
         },
@@ -332,10 +332,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.08,
-      "top4Rate": 58.9,
+      "avgPlace": 4.09,
+      "top4Rate": 58.8,
       "winRate": 13,
-      "games": 837607,
+      "games": 847465,
       "units": [
         {
           "id": "DA_Taliyah19",
@@ -437,112 +437,112 @@ window.META_COMPS = {
       }
     },
     {
-      "id": "mt_430003",
-      "title": "3迅击鼓手 雷克顿",
+      "id": "mt_430015",
+      "title": "4主宰 艾希",
       "tier": "A",
       "archetype": "reroll",
       "archetypeLabel": "低费赌狗",
       "tempo": "6级慢D追三",
       "level": 8,
       "mode": "reroll",
-      "avgPlace": 4.04,
-      "top4Rate": 60.6,
-      "winRate": 9.4,
-      "games": 224987,
+      "avgPlace": 4.08,
+      "top4Rate": 59.7,
+      "winRate": 11,
+      "games": 598535,
       "units": [
         {
-          "id": "DA_Zac19",
-          "star": 2,
+          "id": "DA_Annie19",
+          "star": 3,
           "items": [
             "DA_Crownguard",
             "DA_GargoyleStoneplate",
-            "DA_SpiritVisage"
+            "DA_GargoyleStoneplate"
           ]
         },
         {
           "id": "DA_Ashe19",
           "star": 3,
           "items": [
-            "DA_KrakensFury",
-            "DA_LastWhisper",
-            "DA_RedBuff"
+            "DA_Deathblade",
+            "DA_InfinityEdge",
+            "DA_LastWhisper"
           ]
         },
         {
-          "id": "DA_Renekton19",
+          "id": "DA_Lulu19",
           "star": 3,
           "items": [
-            "DA_HandOfJustice",
-            "DA_InfinityEdge",
-            "DA_SteraksGage"
+            "DA_ArchangelsStaff",
+            "DA_BlueBuff",
+            "DA_SpearOfShojin"
           ]
         },
         {
-          "id": "DA_Vi19",
-          "star": 1,
-          "items": []
-        },
-        {
-          "id": "DA_Bard19",
+          "id": "DA_Yorick19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_Galio19",
+          "id": "DA_Zac19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_KSante19",
+          "id": "DA_Syndra19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_Jax19",
+          "id": "DA_Taric19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Ziggs19",
           "star": 3,
           "items": []
         }
       ],
       "traits": [
         {
-          "id": "DA_EDM19",
-          "name": "电子舞曲",
-          "count": 2,
-          "need": 2,
-          "style": 4
-        },
-        {
-          "id": "DA_Swiftstriker19",
-          "name": "迅击鼓手",
-          "count": 3,
-          "need": 3,
+          "id": "DA_Juggernaut19",
+          "name": "主宰",
+          "count": 4,
+          "need": 4,
           "style": 2
         },
         {
           "id": "DA_OceanSong19",
           "name": "海之歌",
-          "count": 3,
+          "count": 4,
           "need": 3,
           "style": 1
         },
         {
-          "id": "DA_Bodyguard19",
-          "name": "护卫",
+          "id": "DA_Choreographer19",
+          "name": "编舞师",
           "count": 2,
           "need": 2,
           "style": 1
         },
         {
-          "id": "DA_Jazz19",
-          "name": "爵士乐",
+          "id": "DA_Arcanist19",
+          "name": "法师",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_GlitterBomb19",
+          "name": "高能流行",
           "count": 2,
           "need": 2,
           "style": 1
         }
       ],
       "traitTargets": {
-        "DA_EDM19": 2,
-        "DA_Swiftstriker19": 3
+        "DA_Juggernaut19": 4,
+        "DA_OceanSong19": 3
       }
     },
     {
@@ -555,9 +555,9 @@ window.META_COMPS = {
       "level": 7,
       "mode": "reroll",
       "avgPlace": 4.1,
-      "top4Rate": 57.9,
+      "top4Rate": 57.8,
       "winRate": 13.3,
-      "games": 858520,
+      "games": 937420,
       "units": [
         {
           "id": "DA_Amumu19",
@@ -636,10 +636,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.15,
-      "top4Rate": 58,
-      "winRate": 12.3,
-      "games": 1566764,
+      "avgPlace": 4.16,
+      "top4Rate": 57.8,
+      "winRate": 12.2,
+      "games": 1838184,
       "units": [
         {
           "id": "DA_Graves19",
@@ -742,6 +742,214 @@ window.META_COMPS = {
       }
     },
     {
+      "id": "mt_430003",
+      "title": "3迅击鼓手 雷克顿",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "6级慢D追三",
+      "level": 8,
+      "mode": "reroll",
+      "avgPlace": 4.05,
+      "top4Rate": 60.3,
+      "winRate": 9.2,
+      "games": 242015,
+      "units": [
+        {
+          "id": "DA_Zac19",
+          "star": 2,
+          "items": [
+            "DA_Crownguard",
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage"
+          ]
+        },
+        {
+          "id": "DA_Bard19",
+          "star": 2,
+          "items": [
+            "DA_RedBuff"
+          ]
+        },
+        {
+          "id": "DA_Renekton19",
+          "star": 3,
+          "items": [
+            "DA_HandOfJustice",
+            "DA_InfinityEdge",
+            "DA_SteraksGage"
+          ]
+        },
+        {
+          "id": "DA_Vi19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Galio19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_KSante19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Ashe19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Jax19",
+          "star": 3,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_EDM19",
+          "name": "电子舞曲",
+          "count": 2,
+          "need": 2,
+          "style": 4
+        },
+        {
+          "id": "DA_Swiftstriker19",
+          "name": "迅击鼓手",
+          "count": 3,
+          "need": 3,
+          "style": 2
+        },
+        {
+          "id": "DA_OceanSong19",
+          "name": "海之歌",
+          "count": 3,
+          "need": 3,
+          "style": 1
+        },
+        {
+          "id": "DA_Bodyguard19",
+          "name": "护卫",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Jazz19",
+          "name": "爵士乐",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_EDM19": 2,
+        "DA_Swiftstriker19": 3
+      }
+    },
+    {
+      "id": "mt_430012",
+      "title": "5高能流行 可酷伯",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "5级慢D追三",
+      "level": 8,
+      "mode": "reroll",
+      "avgPlace": 4.18,
+      "top4Rate": 55.4,
+      "winRate": 18.4,
+      "games": 2720598,
+      "units": [
+        {
+          "id": "DA_SeraphineIndie19",
+          "star": 3,
+          "items": [
+            "DA_Morellonomicon",
+            "DA_SpearOfShojin",
+            "DA_VoidStaff"
+          ]
+        },
+        {
+          "id": "DA_Kobuko19",
+          "star": 3,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage"
+          ]
+        },
+        {
+          "id": "DA_Ziggs19",
+          "star": 3,
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_JeweledGauntlet",
+            "DA_StrikersFlail"
+          ]
+        },
+        {
+          "id": "DA_Teemo19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Garen19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Swain19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Lulu19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Tristana19",
+          "star": 3,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_GlitterBomb19",
+          "name": "高能流行",
+          "count": 5,
+          "need": 5,
+          "style": 4
+        },
+        {
+          "id": "DA_Choreographer19",
+          "name": "编舞师",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Arcanist19",
+          "name": "法师",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Frontman19",
+          "name": "主唱",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_GlitterBomb19": 5
+      }
+    },
+    {
       "id": "mt_430007",
       "title": "3爵士乐 金克丝",
       "tier": "A",
@@ -750,10 +958,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.14,
-      "top4Rate": 57.2,
-      "winRate": 13.6,
-      "games": 1417434,
+      "avgPlace": 4.16,
+      "top4Rate": 56.8,
+      "winRate": 13.2,
+      "games": 1357335,
       "units": [
         {
           "id": "DA_Jinx19",
@@ -856,330 +1064,6 @@ window.META_COMPS = {
       }
     },
     {
-      "id": "mt_430005",
-      "title": "4花式射手 薇恩",
-      "tier": "A",
-      "archetype": "fast_high",
-      "archetypeLabel": "高费升级",
-      "tempo": "8级运营",
-      "level": 9,
-      "mode": "auto",
-      "avgPlace": 4.12,
-      "top4Rate": 58.3,
-      "winRate": 13.1,
-      "games": 775157,
-      "units": [
-        {
-          "id": "DA_Vayne19",
-          "star": 2,
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_InfinityEdge",
-            "DA_KrakensFury"
-          ]
-        },
-        {
-          "id": "DA_Yorick19",
-          "star": 2,
-          "items": [
-            "DA_GargoyleStoneplate",
-            "DA_SpiritVisage",
-            "DA_WarmogsArmor"
-          ]
-        },
-        {
-          "id": "DA_Zac19",
-          "star": 2,
-          "items": [
-            "DA_GargoyleStoneplate",
-            "DA_ProtectorsVow",
-            "DA_WarmogsArmor"
-          ]
-        },
-        {
-          "id": "DA_Pyke19",
-          "star": 1,
-          "items": []
-        },
-        {
-          "id": "DA_TwistedFate19",
-          "star": 1,
-          "items": []
-        },
-        {
-          "id": "DA_Braum19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Draven19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Gnar19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Olaf19",
-          "star": 2,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_Trickshot19",
-          "name": "花式射手",
-          "count": 4,
-          "need": 4,
-          "style": 4
-        },
-        {
-          "id": "DA_Juggernaut19",
-          "name": "主宰",
-          "count": 4,
-          "need": 4,
-          "style": 2
-        },
-        {
-          "id": "DA_Pentakill19",
-          "name": "五杀乐队",
-          "count": 3,
-          "need": 3,
-          "style": 1
-        },
-        {
-          "id": "DA_DemonVision19",
-          "name": "摇滚恶魔",
-          "count": 3,
-          "need": 3,
-          "style": 1
-        },
-        {
-          "id": "DA_Illbeats19",
-          "name": "大触打击乐",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_Trickshot19": 4,
-        "DA_Juggernaut19": 4
-      }
-    },
-    {
-      "id": "mt_430015",
-      "title": "4主宰 艾希",
-      "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "6级慢D追三",
-      "level": 8,
-      "mode": "reroll",
-      "avgPlace": 4.1,
-      "top4Rate": 59.4,
-      "winRate": 10.9,
-      "games": 440003,
-      "units": [
-        {
-          "id": "DA_Annie19",
-          "star": 3,
-          "items": [
-            "DA_Crownguard",
-            "DA_GargoyleStoneplate",
-            "DA_GargoyleStoneplate"
-          ]
-        },
-        {
-          "id": "DA_Ashe19",
-          "star": 3,
-          "items": [
-            "DA_Deathblade",
-            "DA_InfinityEdge",
-            "DA_LastWhisper"
-          ]
-        },
-        {
-          "id": "DA_Lulu19",
-          "star": 3,
-          "items": [
-            "DA_ArchangelsStaff",
-            "DA_BlueBuff",
-            "DA_SpearOfShojin"
-          ]
-        },
-        {
-          "id": "DA_Yorick19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Zac19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Syndra19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Taric19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_Ziggs19",
-          "star": 3,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_Juggernaut19",
-          "name": "主宰",
-          "count": 4,
-          "need": 4,
-          "style": 2
-        },
-        {
-          "id": "DA_OceanSong19",
-          "name": "海之歌",
-          "count": 4,
-          "need": 3,
-          "style": 1
-        },
-        {
-          "id": "DA_Choreographer19",
-          "name": "编舞师",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Arcanist19",
-          "name": "法师",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_GlitterBomb19",
-          "name": "高能流行",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_Juggernaut19": 4,
-        "DA_OceanSong19": 3
-      }
-    },
-    {
-      "id": "mt_430012",
-      "title": "5高能流行 可酷伯",
-      "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "5级慢D追三",
-      "level": 8,
-      "mode": "reroll",
-      "avgPlace": 4.18,
-      "top4Rate": 55.4,
-      "winRate": 18.5,
-      "games": 2517556,
-      "units": [
-        {
-          "id": "DA_SeraphineIndie19",
-          "star": 3,
-          "items": [
-            "DA_Morellonomicon",
-            "DA_SpearOfShojin",
-            "DA_VoidStaff"
-          ]
-        },
-        {
-          "id": "DA_Kobuko19",
-          "star": 3,
-          "items": [
-            "DA_GargoyleStoneplate",
-            "DA_GargoyleStoneplate",
-            "DA_SpiritVisage"
-          ]
-        },
-        {
-          "id": "DA_Ziggs19",
-          "star": 3,
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_JeweledGauntlet",
-            "DA_StrikersFlail"
-          ]
-        },
-        {
-          "id": "DA_Teemo19",
-          "star": 1,
-          "items": []
-        },
-        {
-          "id": "DA_Garen19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Swain19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Lulu19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_Tristana19",
-          "star": 3,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_GlitterBomb19",
-          "name": "高能流行",
-          "count": 5,
-          "need": 5,
-          "style": 4
-        },
-        {
-          "id": "DA_Choreographer19",
-          "name": "编舞师",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Arcanist19",
-          "name": "法师",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Frontman19",
-          "name": "主唱",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_GlitterBomb19": 5
-      }
-    },
-    {
       "id": "mt_430008",
       "title": "3迅击鼓手 凯尔",
       "tier": "A",
@@ -1188,10 +1072,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.17,
-      "top4Rate": 57.1,
-      "winRate": 12,
-      "games": 692411,
+      "avgPlace": 4.15,
+      "top4Rate": 57.5,
+      "winRate": 11.8,
+      "games": 943615,
       "units": [
         {
           "id": "DA_Kayle19",
@@ -1294,58 +1178,63 @@ window.META_COMPS = {
       }
     },
     {
-      "id": "mt_430014",
-      "title": "7摇滚恶魔 薇恩",
+      "id": "mt_430005",
+      "title": "4花式射手 薇恩",
       "tier": "A",
-      "archetype": "vertical",
-      "archetypeLabel": "垂直高羁绊",
+      "archetype": "fast_high",
+      "archetypeLabel": "高费升级",
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.16,
-      "top4Rate": 57.9,
-      "winRate": 9.3,
-      "games": 523790,
+      "avgPlace": 4.15,
+      "top4Rate": 57.8,
+      "winRate": 12.9,
+      "games": 779128,
       "units": [
-        {
-          "id": "DA_Pyke19",
-          "star": 1,
-          "items": [
-            "DA_EdgeOfNight",
-            "DA_HandOfJustice",
-            "DA_SteraksGage"
-          ]
-        },
         {
           "id": "DA_Vayne19",
           "star": 2,
           "items": [
             "DA_GuinsoosRageblade",
             "DA_InfinityEdge",
-            "DA_LastWhisper"
+            "DA_KrakensFury"
           ]
         },
         {
           "id": "DA_Yorick19",
           "star": 2,
           "items": [
-            "DA_Evenshroud",
             "DA_GargoyleStoneplate",
+            "DA_SpiritVisage",
             "DA_WarmogsArmor"
           ]
         },
         {
-          "id": "DA_Locke19",
+          "id": "DA_Zac19",
+          "star": 2,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
+          ]
+        },
+        {
+          "id": "DA_Pyke19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_TwistedFate19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Braum19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_Swain19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Camille19",
+          "id": "DA_Draven19",
           "star": 2,
           "items": []
         },
@@ -1358,20 +1247,22 @@ window.META_COMPS = {
           "id": "DA_Olaf19",
           "star": 2,
           "items": []
-        },
-        {
-          "id": "DA_Varus19",
-          "star": 2,
-          "items": []
         }
       ],
       "traits": [
         {
-          "id": "DA_DemonVision19",
-          "name": "摇滚恶魔",
-          "count": 7,
-          "need": 7,
+          "id": "DA_Trickshot19",
+          "name": "花式射手",
+          "count": 4,
+          "need": 4,
           "style": 4
+        },
+        {
+          "id": "DA_Juggernaut19",
+          "name": "主宰",
+          "count": 4,
+          "need": 4,
+          "style": 2
         },
         {
           "id": "DA_Pentakill19",
@@ -1381,124 +1272,23 @@ window.META_COMPS = {
           "style": 1
         },
         {
-          "id": "DA_Trickshot19",
-          "name": "花式射手",
-          "count": 2,
-          "need": 2,
+          "id": "DA_DemonVision19",
+          "name": "摇滚恶魔",
+          "count": 3,
+          "need": 3,
           "style": 1
         },
         {
-          "id": "DA_Juggernaut19",
-          "name": "主宰",
+          "id": "DA_Illbeats19",
+          "name": "大触打击乐",
           "count": 2,
           "need": 2,
           "style": 1
         }
       ],
       "traitTargets": {
-        "DA_DemonVision19": 7,
-        "DA_Pentakill19": 3
-      }
-    },
-    {
-      "id": "mt_430017",
-      "title": "7离子火花 安妮",
-      "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "6级慢D追三",
-      "level": 8,
-      "mode": "reroll",
-      "avgPlace": 4.16,
-      "top4Rate": 58.4,
-      "winRate": 7.5,
-      "games": 287964,
-      "units": [
-        {
-          "id": "DA_Shyvana19",
-          "star": 2,
-          "items": [
-            "DA_GargoyleStoneplate",
-            "DA_ProtectorsVow",
-            "DA_SpiritVisage"
-          ]
-        },
-        {
-          "id": "DA_Tibbers19",
-          "star": 3,
-          "items": [
-            "DA_Crownguard",
-            "DA_GargoyleStoneplate",
-            "DA_IonicSpark"
-          ]
-        },
-        {
-          "id": "DA_Annie19",
-          "star": 3,
-          "items": [
-            "DA_JeweledGauntlet",
-            "DA_SpearOfShojin",
-            "DA_StrikersFlail"
-          ]
-        },
-        {
-          "id": "DA_Gwen19",
-          "star": 1,
-          "items": []
-        },
-        {
-          "id": "DA_Aurora19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_KSante19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Lux19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_Elise19",
-          "star": 2,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_IonicSpark19",
-          "name": "离子火花",
-          "count": 7,
-          "need": 7,
-          "style": 4
-        },
-        {
-          "id": "DA_Bodyguard19",
-          "name": "护卫",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Frontman19",
-          "name": "主唱",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Heartsteel19",
-          "name": "心之钢",
-          "count": 1,
-          "need": 1,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_IonicSpark19": 7
+        "DA_Trickshot19": 4,
+        "DA_Juggernaut19": 4
       }
     },
     {
@@ -1510,10 +1300,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.25,
-      "top4Rate": 55.8,
-      "winRate": 10.1,
-      "games": 1500515,
+      "avgPlace": 4.22,
+      "top4Rate": 56.2,
+      "winRate": 10.5,
+      "games": 1634041,
       "units": [
         {
           "id": "DA_Mordekaiser19",
@@ -1616,77 +1406,204 @@ window.META_COMPS = {
       }
     },
     {
-      "id": "mt_430011",
-      "title": "5天才 玛尔扎哈",
+      "id": "mt_430014",
+      "title": "7摇滚恶魔 薇恩",
       "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "7级慢D追三",
-      "level": 7,
-      "mode": "reroll",
-      "avgPlace": 4.25,
-      "top4Rate": 54.6,
-      "winRate": 13.1,
-      "games": 983946,
+      "archetype": "vertical",
+      "archetypeLabel": "垂直高羁绊",
+      "tempo": "标准8级",
+      "level": 9,
+      "mode": "auto",
+      "avgPlace": 4.17,
+      "top4Rate": 57.7,
+      "winRate": 9.3,
+      "games": 519839,
       "units": [
         {
-          "id": "DA_Amumu19",
-          "star": 3,
+          "id": "DA_Pyke19",
+          "star": 1,
           "items": [
+            "DA_Bloodthirster",
+            "DA_EdgeOfNight",
+            "DA_SteraksGage"
+          ]
+        },
+        {
+          "id": "DA_Vayne19",
+          "star": 2,
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_InfinityEdge",
+            "DA_LastWhisper"
+          ]
+        },
+        {
+          "id": "DA_Yorick19",
+          "star": 2,
+          "items": [
+            "DA_Frontman19_Emblem",
             "DA_GargoyleStoneplate",
             "DA_SpiritVisage"
           ]
         },
         {
-          "id": "DA_Ekko19",
-          "star": 3,
-          "items": [
-            "DA_Crownguard",
-            "DA_GargoyleStoneplate",
-            "DA_ProtectorsVow"
-          ]
-        },
-        {
-          "id": "DA_Malzahar19",
-          "star": 3,
-          "items": [
-            "DA_JeweledGauntlet",
-            "DA_RabadonsDeathcap",
-            "DA_StrikersFlail"
-          ]
-        },
-        {
-          "id": "DA_Alune19",
+          "id": "DA_Locke19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_Braum19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_Lux19",
+          "id": "DA_Swain19",
           "star": 2,
           "items": []
         },
         {
-          "id": "DA_Neeko19",
+          "id": "DA_Camille19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Gnar19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Olaf19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Varus19",
           "star": 2,
           "items": []
         }
       ],
       "traits": [
         {
-          "id": "DA_Prodigy19",
-          "name": "天才",
-          "count": 5,
-          "need": 5,
+          "id": "DA_DemonVision19",
+          "name": "摇滚恶魔",
+          "count": 7,
+          "need": 7,
           "style": 4
+        },
+        {
+          "id": "DA_Pentakill19",
+          "name": "五杀乐队",
+          "count": 3,
+          "need": 3,
+          "style": 1
+        },
+        {
+          "id": "DA_Trickshot19",
+          "name": "花式射手",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Frontman19",
+          "name": "主唱",
+          "count": 2,
+          "need": 2,
+          "style": 1
         },
         {
           "id": "DA_Juggernaut19",
           "name": "主宰",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_DemonVision19": 7,
+        "DA_Pentakill19": 3
+      }
+    },
+    {
+      "id": "mt_430017",
+      "title": "7离子火花 安妮",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "6级慢D追三",
+      "level": 8,
+      "mode": "reroll",
+      "avgPlace": 4.16,
+      "top4Rate": 58.4,
+      "winRate": 7.6,
+      "games": 306686,
+      "units": [
+        {
+          "id": "DA_Shyvana19",
+          "star": 2,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_ProtectorsVow",
+            "DA_SpiritVisage"
+          ]
+        },
+        {
+          "id": "DA_Tibbers19",
+          "star": 3,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
+          ]
+        },
+        {
+          "id": "DA_Annie19",
+          "star": 3,
+          "items": [
+            "DA_JeweledGauntlet",
+            "DA_SpearOfShojin",
+            "DA_StrikersFlail"
+          ]
+        },
+        {
+          "id": "DA_Gwen19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Aurora19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_KSante19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Lux19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Elise19",
+          "star": 2,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_IonicSpark19",
+          "name": "离子火花",
+          "count": 7,
+          "need": 7,
+          "style": 4
+        },
+        {
+          "id": "DA_Bodyguard19",
+          "name": "护卫",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Frontman19",
+          "name": "主唱",
           "count": 2,
           "need": 2,
           "style": 1
@@ -1700,7 +1617,108 @@ window.META_COMPS = {
         }
       ],
       "traitTargets": {
-        "DA_Prodigy19": 5
+        "DA_IonicSpark19": 7
+      }
+    },
+    {
+      "id": "mt_430010",
+      "title": "6护卫 贾克斯",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "6级慢D追三",
+      "level": 8,
+      "mode": "reroll",
+      "avgPlace": 4.25,
+      "top4Rate": 54.6,
+      "winRate": 15.7,
+      "games": 1046631,
+      "units": [
+        {
+          "id": "DA_Jax19",
+          "star": 3,
+          "items": [
+            "DA_Bloodthirster",
+            "DA_SpearOfShojin",
+            "DA_TitansResolve"
+          ]
+        },
+        {
+          "id": "DA_Nasus19",
+          "star": 3,
+          "items": [
+            "DA_Crownguard",
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
+          ]
+        },
+        {
+          "id": "DA_SeraphineIndie19",
+          "star": 3,
+          "items": [
+            "DA_Morellonomicon",
+            "DA_SpearOfShojin",
+            "DA_VoidStaff"
+          ]
+        },
+        {
+          "id": "DA_Vi19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Leona19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_KSante19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Kennen19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Lillia19",
+          "star": 3,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_Bodyguard19",
+          "name": "护卫",
+          "count": 6,
+          "need": 6,
+          "style": 4
+        },
+        {
+          "id": "DA_EDM19",
+          "name": "电子舞曲",
+          "count": 2,
+          "need": 2,
+          "style": 4
+        },
+        {
+          "id": "DA_KDA19",
+          "name": "K/DA",
+          "count": 5,
+          "need": 5,
+          "style": 2
+        },
+        {
+          "id": "DA_Heartsteel19",
+          "name": "心之钢",
+          "count": 1,
+          "need": 1,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_Bodyguard19": 6
       }
     },
     {
@@ -1712,10 +1730,10 @@ window.META_COMPS = {
       "tempo": "5级慢D追三",
       "level": 8,
       "mode": "reroll",
-      "avgPlace": 4.16,
-      "top4Rate": 58.6,
-      "winRate": 8.1,
-      "games": 115035,
+      "avgPlace": 4.17,
+      "top4Rate": 58.5,
+      "winRate": 8,
+      "games": 122727,
       "units": [
         {
           "id": "DA_Zac19",
@@ -1730,9 +1748,9 @@ window.META_COMPS = {
           "id": "DA_Karthus19",
           "star": 3,
           "items": [
-            "DA_BlueBuff",
-            "DA_GiantSlayer",
-            "DA_JeweledGauntlet"
+            "DA_ArchangelsStaff",
+            "DA_JeweledGauntlet",
+            "DA_SpearOfShojin"
           ]
         },
         {
@@ -1806,59 +1824,147 @@ window.META_COMPS = {
       }
     },
     {
+      "id": "mt_430011",
+      "title": "5天才 玛尔扎哈",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "7级慢D追三",
+      "level": 7,
+      "mode": "reroll",
+      "avgPlace": 4.27,
+      "top4Rate": 54.2,
+      "winRate": 13.1,
+      "games": 1052227,
+      "units": [
+        {
+          "id": "DA_Amumu19",
+          "star": 3,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage"
+          ]
+        },
+        {
+          "id": "DA_Ekko19",
+          "star": 3,
+          "items": [
+            "DA_Crownguard",
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage"
+          ]
+        },
+        {
+          "id": "DA_Malzahar19",
+          "star": 3,
+          "items": [
+            "DA_JeweledGauntlet",
+            "DA_RabadonsDeathcap",
+            "DA_StrikersFlail"
+          ]
+        },
+        {
+          "id": "DA_Alune19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Braum19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_Lux19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Neeko19",
+          "star": 2,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_Prodigy19",
+          "name": "天才",
+          "count": 5,
+          "need": 5,
+          "style": 4
+        },
+        {
+          "id": "DA_Juggernaut19",
+          "name": "主宰",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Heartsteel19",
+          "name": "心之钢",
+          "count": 1,
+          "need": 1,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_Prodigy19": 5
+      }
+    },
+    {
       "id": "mt_430018",
-      "title": "5海之歌 雷克顿",
+      "title": "7海之歌 雷克顿",
       "tier": "A",
       "archetype": "reroll",
       "archetypeLabel": "低费赌狗",
       "tempo": "6级慢D追三",
       "level": 8,
       "mode": "reroll",
-      "avgPlace": 4.21,
-      "top4Rate": 57.7,
-      "winRate": 7.8,
-      "games": 259469,
+      "avgPlace": 4.23,
+      "top4Rate": 57.4,
+      "winRate": 7.7,
+      "games": 266400,
       "units": [
         {
           "id": "DA_Zac19",
           "star": 2,
           "items": [
-            "DA_Crownguard",
-            "DA_Evenshroud",
-            "DA_GargoyleStoneplate"
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
           ]
         },
         {
           "id": "DA_Ashe19",
           "star": 3,
           "items": [
-            "DA_Deathblade",
-            "DA_GuinsoosRageblade",
-            "DA_InfinityEdge"
+            "DA_GiantSlayer",
+            "DA_LastWhisper",
+            "DA_RedBuff"
           ]
         },
         {
           "id": "DA_Renekton19",
           "star": 3,
           "items": [
+            "DA_Deathblade",
             "DA_HandOfJustice",
-            "DA_Renegade19_Emblem",
-            "DA_SteraksGage"
+            "DA_InfinityEdge"
           ]
         },
         {
-          "id": "DA_Galio19",
+          "id": "DA_Taliyah19",
+          "star": 1,
+          "items": []
+        },
+        {
+          "id": "DA_Graves19",
           "star": 2,
           "items": []
         },
         {
           "id": "DA_Swain19",
           "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Illaoi19",
-          "star": 3,
           "items": []
         },
         {
@@ -1876,16 +1982,9 @@ window.META_COMPS = {
         {
           "id": "DA_OceanSong19",
           "name": "海之歌",
-          "count": 5,
-          "need": 5,
-          "style": 2
-        },
-        {
-          "id": "DA_Frontman19",
-          "name": "主唱",
-          "count": 4,
-          "need": 4,
-          "style": 2
+          "count": 7,
+          "need": 7,
+          "style": 4
         },
         {
           "id": "DA_Arcanist19",
@@ -1895,214 +1994,8 @@ window.META_COMPS = {
           "style": 1
         },
         {
-          "id": "DA_Juggernaut19",
-          "name": "主宰",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_OceanSong19": 5,
-        "DA_Frontman19": 4
-      }
-    },
-    {
-      "id": "mt_430010",
-      "title": "6护卫 贾克斯",
-      "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "6级慢D追三",
-      "level": 8,
-      "mode": "reroll",
-      "avgPlace": 4.27,
-      "top4Rate": 54.6,
-      "winRate": 14.8,
-      "games": 806836,
-      "units": [
-        {
-          "id": "DA_Jax19",
-          "star": 3,
-          "items": [
-            "DA_Bloodthirster",
-            "DA_SpearOfShojin",
-            "DA_TitansResolve"
-          ]
-        },
-        {
-          "id": "DA_Nasus19",
-          "star": 3,
-          "items": [
-            "DA_Crownguard",
-            "DA_SpiritVisage",
-            "DA_WarmogsArmor"
-          ]
-        },
-        {
-          "id": "DA_RenataGlasc19",
-          "star": 3,
-          "items": [
-            "DA_ArchangelsStaff",
-            "DA_BlueBuff",
-            "DA_HextechGunblade"
-          ]
-        },
-        {
-          "id": "DA_Garen19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Leona19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_KSante19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Kennen19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_Lillia19",
-          "star": 3,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_Bodyguard19",
-          "name": "护卫",
-          "count": 6,
-          "need": 6,
-          "style": 4
-        },
-        {
-          "id": "DA_KDA19",
-          "name": "K/DA",
-          "count": 5,
-          "need": 5,
-          "style": 2
-        },
-        {
-          "id": "DA_Choreographer19",
-          "name": "编舞师",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Virtuosos19",
-          "name": "古典乐",
-          "count": 2,
-          "need": 2,
-          "style": 1
-        },
-        {
-          "id": "DA_Heartsteel19",
-          "name": "心之钢",
-          "count": 1,
-          "need": 1,
-          "style": 1
-        }
-      ],
-      "traitTargets": {
-        "DA_Bodyguard19": 6,
-        "DA_KDA19": 5
-      }
-    },
-    {
-      "id": "mt_430037",
-      "title": "3非主流 奇亚娜",
-      "tier": "A",
-      "archetype": "reroll",
-      "archetypeLabel": "低费赌狗",
-      "tempo": "6级慢D追三",
-      "level": 7,
-      "mode": "reroll",
-      "avgPlace": 4.29,
-      "top4Rate": 54.7,
-      "winRate": 12.9,
-      "games": 617914,
-      "units": [
-        {
-          "id": "DA_Evelynn19",
-          "star": 3,
-          "items": [
-            "DA_NashorsTooth",
-            "DA_RabadonsDeathcap",
-            "DA_StrikersFlail"
-          ]
-        },
-        {
-          "id": "DA_Gragas19",
-          "star": 3,
-          "items": [
-            "DA_Evenshroud",
-            "DA_IonicSpark",
-            "DA_SunfireCape"
-          ]
-        },
-        {
-          "id": "DA_Qiyana19",
-          "star": 3,
-          "items": [
-            "DA_EdgeOfNight",
-            "DA_HandOfJustice",
-            "DA_HandOfJustice"
-          ]
-        },
-        {
-          "id": "DA_Graves19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Ekko19",
-          "star": 3,
-          "items": []
-        },
-        {
-          "id": "DA_KSante19",
-          "star": 2,
-          "items": []
-        },
-        {
-          "id": "DA_Kennen19",
-          "star": 2,
-          "items": []
-        }
-      ],
-      "traits": [
-        {
-          "id": "DA_KDA19",
-          "name": "K/DA",
-          "count": 6,
-          "need": 5,
-          "style": 2
-        },
-        {
-          "id": "DA_Renegade19",
-          "name": "非主流",
-          "count": 3,
-          "need": 3,
-          "style": 2
-        },
-        {
-          "id": "DA_TrueDamage19",
-          "name": "真实伤害",
-          "count": 3,
-          "need": 3,
-          "style": 1
-        },
-        {
-          "id": "DA_Bodyguard19",
-          "name": "护卫",
+          "id": "DA_Frontman19",
+          "name": "主唱",
           "count": 2,
           "need": 2,
           "style": 1
@@ -2116,8 +2009,7 @@ window.META_COMPS = {
         }
       ],
       "traitTargets": {
-        "DA_KDA19": 5,
-        "DA_Renegade19": 3
+        "DA_OceanSong19": 7
       }
     },
     {
@@ -2129,10 +2021,10 @@ window.META_COMPS = {
       "tempo": "8级运营",
       "level": 9,
       "mode": "auto",
-      "avgPlace": 4.33,
-      "top4Rate": 52.8,
-      "winRate": 11.9,
-      "games": 1585753,
+      "avgPlace": 4.32,
+      "top4Rate": 53.1,
+      "winRate": 12.1,
+      "games": 1716197,
       "units": [
         {
           "id": "DA_Aurora19",
@@ -2224,6 +2116,110 @@ window.META_COMPS = {
       ],
       "traitTargets": {
         "DA_IonicSpark19": 7
+      }
+    },
+    {
+      "id": "mt_430037",
+      "title": "3非主流 奇亚娜",
+      "tier": "A",
+      "archetype": "reroll",
+      "archetypeLabel": "低费赌狗",
+      "tempo": "6级慢D追三",
+      "level": 7,
+      "mode": "reroll",
+      "avgPlace": 4.29,
+      "top4Rate": 54.7,
+      "winRate": 13,
+      "games": 768087,
+      "units": [
+        {
+          "id": "DA_Evelynn19",
+          "star": 3,
+          "items": [
+            "DA_NashorsTooth",
+            "DA_RabadonsDeathcap",
+            "DA_StrikersFlail"
+          ]
+        },
+        {
+          "id": "DA_Gragas19",
+          "star": 3,
+          "items": [
+            "DA_Evenshroud",
+            "DA_IonicSpark",
+            "DA_SunfireCape"
+          ]
+        },
+        {
+          "id": "DA_Qiyana19",
+          "star": 3,
+          "items": [
+            "DA_EdgeOfNight",
+            "DA_HandOfJustice",
+            "DA_HandOfJustice"
+          ]
+        },
+        {
+          "id": "DA_Graves19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Ekko19",
+          "star": 3,
+          "items": []
+        },
+        {
+          "id": "DA_KSante19",
+          "star": 2,
+          "items": []
+        },
+        {
+          "id": "DA_Kennen19",
+          "star": 2,
+          "items": []
+        }
+      ],
+      "traits": [
+        {
+          "id": "DA_KDA19",
+          "name": "K/DA",
+          "count": 6,
+          "need": 5,
+          "style": 2
+        },
+        {
+          "id": "DA_Renegade19",
+          "name": "非主流",
+          "count": 3,
+          "need": 3,
+          "style": 2
+        },
+        {
+          "id": "DA_TrueDamage19",
+          "name": "真实伤害",
+          "count": 3,
+          "need": 3,
+          "style": 1
+        },
+        {
+          "id": "DA_Bodyguard19",
+          "name": "护卫",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        },
+        {
+          "id": "DA_Juggernaut19",
+          "name": "主宰",
+          "count": 2,
+          "need": 2,
+          "style": 1
+        }
+      ],
+      "traitTargets": {
+        "DA_KDA19": 5,
+        "DA_Renegade19": 3
       }
     }
   ]

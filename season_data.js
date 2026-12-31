@@ -3,7 +3,7 @@
 window.SEASON_DATA = {
   "schemaVersion": 1,
   "set": 19,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "collab": {
     "source": "MetaTFT (LIVE)",
     "constantUnit": "DA_Sona19",
@@ -20,20 +20,20 @@ window.SEASON_DATA = {
           "DA_Aurora19"
         ],
         "sharedTraits": [],
-        "games": 877450,
+        "games": 886449,
         "activeAvg": 4.09,
-        "activeGames": 70553,
+        "activeGames": 72248,
         "bp3": {
-          "avg": 4.06,
+          "avg": 4.05,
           "top4": 58.3,
-          "win": 18.6,
-          "count": 61336
+          "win": 18.7,
+          "count": 62884
         },
         "bp5": {
           "avg": 4.31,
           "top4": 52.1,
-          "win": 19.3,
-          "count": 9217
+          "win": 19.2,
+          "count": 9364
         }
       },
       {
@@ -47,20 +47,20 @@ window.SEASON_DATA = {
           "DA_Ahri19"
         ],
         "sharedTraits": [],
-        "games": 921197,
+        "games": 929863,
         "activeAvg": 4.11,
-        "activeGames": 38953,
+        "activeGames": 39631,
         "bp3": {
           "avg": 4.06,
-          "top4": 56.4,
-          "win": 25.5,
-          "count": 32331
+          "top4": 56.2,
+          "win": 25.3,
+          "count": 32985
         },
         "bp5": {
           "avg": 4.36,
-          "top4": 50.7,
+          "top4": 50.5,
           "win": 17.8,
-          "count": 6622
+          "count": 6646
         }
       },
       {
@@ -75,20 +75,20 @@ window.SEASON_DATA = {
           "DA_Rell19"
         ],
         "sharedTraits": [],
-        "games": 908993,
+        "games": 917905,
         "activeAvg": 4.21,
-        "activeGames": 35887,
+        "activeGames": 36191,
         "bp3": {
           "avg": 4.22,
-          "top4": 53.8,
-          "win": 22.4,
-          "count": 29434
+          "top4": 53.9,
+          "win": 22.2,
+          "count": 29665
         },
         "bp5": {
-          "avg": 4.17,
-          "top4": 54.2,
+          "avg": 4.16,
+          "top4": 54.3,
           "win": 21.9,
-          "count": 6453
+          "count": 6526
         }
       },
       {
@@ -109,20 +109,20 @@ window.SEASON_DATA = {
             "count": 2
           }
         ],
-        "games": 919097,
+        "games": 926055,
         "activeAvg": 4.24,
-        "activeGames": 32781,
+        "activeGames": 32958,
         "bp3": {
-          "avg": 4.31,
-          "top4": 52.8,
-          "win": 17.8,
-          "count": 24819
+          "avg": 4.33,
+          "top4": 52.6,
+          "win": 17.7,
+          "count": 24955
         },
         "bp5": {
-          "avg": 3.99,
-          "top4": 58,
-          "win": 20.2,
-          "count": 7962
+          "avg": 3.98,
+          "top4": 58.3,
+          "win": 20.3,
+          "count": 8003
         }
       },
       {
@@ -136,20 +136,20 @@ window.SEASON_DATA = {
           "DA_Jhin19"
         ],
         "sharedTraits": [],
-        "games": 946748,
-        "activeAvg": 4.26,
-        "activeGames": 43621,
+        "games": 956626,
+        "activeAvg": 4.25,
+        "activeGames": 44096,
         "bp3": {
-          "avg": 4.24,
-          "top4": 52.9,
-          "win": 23.5,
-          "count": 36204
+          "avg": 4.23,
+          "top4": 53,
+          "win": 23.6,
+          "count": 36559
         },
         "bp5": {
-          "avg": 4.37,
-          "top4": 50.6,
-          "win": 20.1,
-          "count": 7417
+          "avg": 4.35,
+          "top4": 51.1,
+          "win": 20.3,
+          "count": 7537
         }
       },
       {
@@ -163,20 +163,20 @@ window.SEASON_DATA = {
           "DA_Ahri19"
         ],
         "sharedTraits": [],
-        "games": 922835,
+        "games": 930436,
         "activeAvg": 4.27,
-        "activeGames": 45401,
+        "activeGames": 45741,
         "bp3": {
           "avg": 4.27,
-          "top4": 52.4,
-          "win": 23.3,
-          "count": 36875
+          "top4": 52.2,
+          "win": 23.4,
+          "count": 37110
         },
         "bp5": {
-          "avg": 4.28,
-          "top4": 51.6,
-          "win": 21.4,
-          "count": 8526
+          "avg": 4.26,
+          "top4": 52.2,
+          "win": 21.6,
+          "count": 8631
         }
       },
       {
@@ -191,20 +191,20 @@ window.SEASON_DATA = {
           "DA_Nunu19"
         ],
         "sharedTraits": [],
-        "games": 869643,
-        "activeAvg": 4.29,
-        "activeGames": 27148,
+        "games": 882469,
+        "activeAvg": 4.3,
+        "activeGames": 27465,
         "bp3": {
-          "avg": 4.36,
-          "top4": 50.5,
-          "win": 21.6,
-          "count": 21212
+          "avg": 4.38,
+          "top4": 50.4,
+          "win": 21.3,
+          "count": 21420
         },
         "bp5": {
           "avg": 4.01,
-          "top4": 57.8,
+          "top4": 57.5,
           "win": 22.4,
-          "count": 5936
+          "count": 6045
         }
       },
       {
@@ -218,20 +218,20 @@ window.SEASON_DATA = {
           "DA_Garen19"
         ],
         "sharedTraits": [],
-        "games": 945782,
+        "games": 956905,
         "activeAvg": 4.37,
-        "activeGames": 41109,
+        "activeGames": 41477,
         "bp3": {
-          "avg": 4.36,
-          "top4": 50.3,
+          "avg": 4.35,
+          "top4": 50.4,
           "win": 23.6,
-          "count": 33272
+          "count": 33583
         },
         "bp5": {
-          "avg": 4.39,
-          "top4": 50.2,
-          "win": 19,
-          "count": 7837
+          "avg": 4.43,
+          "top4": 49.6,
+          "win": 18.6,
+          "count": 7894
         }
       },
       {
@@ -245,20 +245,20 @@ window.SEASON_DATA = {
           "DA_Mel19"
         ],
         "sharedTraits": [],
-        "games": 967919,
+        "games": 976980,
         "activeAvg": 4.45,
-        "activeGames": 41902,
+        "activeGames": 42313,
         "bp3": {
-          "avg": 4.45,
+          "avg": 4.44,
           "top4": 49.4,
-          "win": 21.2,
-          "count": 33647
+          "win": 21.3,
+          "count": 34098
         },
         "bp5": {
-          "avg": 4.44,
-          "top4": 49,
-          "win": 18.3,
-          "count": 8255
+          "avg": 4.46,
+          "top4": 48.7,
+          "win": 17.9,
+          "count": 8215
         }
       },
       {
@@ -273,51 +273,24 @@ window.SEASON_DATA = {
           "DA_TwistedFate19"
         ],
         "sharedTraits": [],
-        "games": 869810,
+        "games": 880816,
         "activeAvg": 4.45,
-        "activeGames": 27736,
+        "activeGames": 27785,
         "bp3": {
           "avg": 4.55,
           "top4": 47.5,
-          "win": 20.1,
-          "count": 21095
+          "win": 20,
+          "count": 21090
         },
         "bp5": {
           "avg": 4.14,
-          "top4": 54.8,
-          "win": 21.7,
-          "count": 6641
+          "top4": 54.9,
+          "win": 22.1,
+          "count": 6695
         }
       },
       {
         "id": "C11",
-        "key": "DA_Collab19_Sett_Yunara_Qiyana_Braum_Xayah_11234",
-        "units": [
-          "DA_Sett19",
-          "DA_Yunara19",
-          "DA_Qiyana19",
-          "DA_Braum19",
-          "DA_Xayah19"
-        ],
-        "sharedTraits": [],
-        "games": 843241,
-        "activeAvg": 4.46,
-        "activeGames": 33347,
-        "bp3": {
-          "avg": 4.54,
-          "top4": 47.5,
-          "win": 19.3,
-          "count": 25111
-        },
-        "bp5": {
-          "avg": 4.22,
-          "top4": 53.9,
-          "win": 18.5,
-          "count": 8236
-        }
-      },
-      {
-        "id": "C12",
         "key": "DA_Collab19_Kennen_Sett_Karthus_Bard_Evelynn_TwistedFate_112335",
         "units": [
           "DA_Kennen19",
@@ -328,24 +301,24 @@ window.SEASON_DATA = {
           "DA_TwistedFate19"
         ],
         "sharedTraits": [],
-        "games": 893293,
+        "games": 903428,
         "activeAvg": 4.48,
-        "activeGames": 35247,
+        "activeGames": 35732,
         "bp3": {
           "avg": 4.46,
-          "top4": 49.2,
-          "win": 21.6,
-          "count": 28374
+          "top4": 49.4,
+          "win": 21.5,
+          "count": 28834
         },
         "bp5": {
-          "avg": 4.57,
-          "top4": 46.6,
-          "win": 19.1,
-          "count": 6873
+          "avg": 4.58,
+          "top4": 46.9,
+          "win": 18.8,
+          "count": 6898
         }
       },
       {
-        "id": "C13",
+        "id": "C12",
         "key": "DA_Collab19_Kennen_Zoe_Lux_Galio_Evelynn_DrMundo_112335",
         "units": [
           "DA_Kennen19",
@@ -356,20 +329,47 @@ window.SEASON_DATA = {
           "DA_DrMundo19"
         ],
         "sharedTraits": [],
-        "games": 964785,
-        "activeAvg": 4.49,
-        "activeGames": 37242,
+        "games": 971883,
+        "activeAvg": 4.48,
+        "activeGames": 37427,
         "bp3": {
-          "avg": 4.42,
-          "top4": 49.8,
+          "avg": 4.4,
+          "top4": 50.1,
           "win": 22,
-          "count": 30682
+          "count": 30836
         },
         "bp5": {
-          "avg": 4.86,
-          "top4": 42.1,
-          "win": 15.2,
-          "count": 6560
+          "avg": 4.87,
+          "top4": 41.9,
+          "win": 15.3,
+          "count": 6591
+        }
+      },
+      {
+        "id": "C13",
+        "key": "DA_Collab19_Sett_Yunara_Qiyana_Braum_Xayah_11234",
+        "units": [
+          "DA_Sett19",
+          "DA_Yunara19",
+          "DA_Qiyana19",
+          "DA_Braum19",
+          "DA_Xayah19"
+        ],
+        "sharedTraits": [],
+        "games": 849560,
+        "activeAvg": 4.48,
+        "activeGames": 33620,
+        "bp3": {
+          "avg": 4.56,
+          "top4": 47.1,
+          "win": 18.9,
+          "count": 25362
+        },
+        "bp5": {
+          "avg": 4.23,
+          "top4": 53.8,
+          "win": 18.5,
+          "count": 8258
         }
       },
       {
@@ -390,20 +390,20 @@ window.SEASON_DATA = {
             "count": 2
           }
         ],
-        "games": 879427,
-        "activeAvg": 4.5,
-        "activeGames": 51559,
+        "games": 889182,
+        "activeAvg": 4.51,
+        "activeGames": 52068,
         "bp3": {
-          "avg": 4.41,
+          "avg": 4.42,
           "top4": 50.5,
           "win": 18.1,
-          "count": 39350
+          "count": 39804
         },
         "bp5": {
-          "avg": 4.78,
+          "avg": 4.79,
           "top4": 43.5,
-          "win": 13.2,
-          "count": 12209
+          "win": 12.9,
+          "count": 12264
         }
       },
       {
@@ -417,24 +417,51 @@ window.SEASON_DATA = {
           "DA_Yuumi19"
         ],
         "sharedTraits": [],
-        "games": 930508,
+        "games": 939924,
         "activeAvg": 4.51,
-        "activeGames": 25651,
+        "activeGames": 25750,
         "bp3": {
-          "avg": 4.56,
-          "top4": 47.9,
-          "win": 16.4,
-          "count": 21453
+          "avg": 4.55,
+          "top4": 48.1,
+          "win": 16.5,
+          "count": 21532
         },
         "bp5": {
-          "avg": 4.31,
-          "top4": 52.6,
-          "win": 16.7,
-          "count": 4198
+          "avg": 4.32,
+          "top4": 52.3,
+          "win": 16.4,
+          "count": 4218
         }
       },
       {
         "id": "C16",
+        "key": "DA_Collab19_Sett_Varus_Nasus_Malzahar_Aurora_11234",
+        "units": [
+          "DA_Sett19",
+          "DA_Varus19",
+          "DA_Nasus19",
+          "DA_Malzahar19",
+          "DA_Aurora19"
+        ],
+        "sharedTraits": [],
+        "games": 811924,
+        "activeAvg": 4.59,
+        "activeGames": 25902,
+        "bp3": {
+          "avg": 4.68,
+          "top4": 45,
+          "win": 17,
+          "count": 19141
+        },
+        "bp5": {
+          "avg": 4.31,
+          "top4": 52,
+          "win": 18.2,
+          "count": 6761
+        }
+      },
+      {
+        "id": "C17",
         "key": "DA_Collab19_Lillia_Sett_RenataGlasc_Draven_Jinx_Vi_112345",
         "units": [
           "DA_Lillia19",
@@ -445,47 +472,20 @@ window.SEASON_DATA = {
           "DA_Vi19"
         ],
         "sharedTraits": [],
-        "games": 850324,
+        "games": 860648,
         "activeAvg": 4.6,
-        "activeGames": 30019,
+        "activeGames": 29883,
         "bp3": {
-          "avg": 4.66,
+          "avg": 4.67,
           "top4": 45.9,
-          "win": 17.7,
-          "count": 23539
+          "win": 17.6,
+          "count": 23431
         },
         "bp5": {
-          "avg": 4.35,
-          "top4": 51,
-          "win": 19.8,
-          "count": 6480
-        }
-      },
-      {
-        "id": "C17",
-        "key": "DA_Collab19_Sett_Varus_Nasus_Malzahar_Aurora_11234",
-        "units": [
-          "DA_Sett19",
-          "DA_Varus19",
-          "DA_Nasus19",
-          "DA_Malzahar19",
-          "DA_Aurora19"
-        ],
-        "sharedTraits": [],
-        "games": 803797,
-        "activeAvg": 4.6,
-        "activeGames": 25878,
-        "bp3": {
-          "avg": 4.7,
-          "top4": 44.7,
-          "win": 17,
-          "count": 19134
-        },
-        "bp5": {
-          "avg": 4.31,
-          "top4": 52.1,
-          "win": 18,
-          "count": 6744
+          "avg": 4.36,
+          "top4": 50.9,
+          "win": 20,
+          "count": 6452
         }
       },
       {
@@ -500,52 +500,24 @@ window.SEASON_DATA = {
           "DA_Graves19"
         ],
         "sharedTraits": [],
-        "games": 852463,
+        "games": 857842,
         "activeAvg": 4.62,
-        "activeGames": 27027,
+        "activeGames": 27020,
         "bp3": {
-          "avg": 4.68,
+          "avg": 4.69,
           "top4": 45.5,
-          "win": 16.4,
-          "count": 18635
+          "win": 16.2,
+          "count": 18599
         },
         "bp5": {
           "avg": 4.48,
           "top4": 48.7,
-          "win": 15.5,
-          "count": 8392
+          "win": 15.6,
+          "count": 8421
         }
       },
       {
         "id": "C19",
-        "key": "DA_Collab19_Kayn_RenataGlasc_Renekton_Braum_Evelynn_DrMundo_122335",
-        "units": [
-          "DA_Kayn19",
-          "DA_RenataGlasc19",
-          "DA_Renekton19",
-          "DA_Braum19",
-          "DA_Evelynn19",
-          "DA_DrMundo19"
-        ],
-        "sharedTraits": [],
-        "games": 891703,
-        "activeAvg": 4.68,
-        "activeGames": 37994,
-        "bp3": {
-          "avg": 4.68,
-          "top4": 45.7,
-          "win": 16.7,
-          "count": 31123
-        },
-        "bp5": {
-          "avg": 4.66,
-          "top4": 45.7,
-          "win": 16.1,
-          "count": 6871
-        }
-      },
-      {
-        "id": "C20",
         "key": "DA_Collab19_Lillia_Lux_Qiyana_Bard_Yorick_12234",
         "units": [
           "DA_Lillia19",
@@ -555,24 +527,24 @@ window.SEASON_DATA = {
           "DA_Yorick19"
         ],
         "sharedTraits": [],
-        "games": 927713,
+        "games": 937723,
         "activeAvg": 4.69,
-        "activeGames": 25063,
+        "activeGames": 25182,
         "bp3": {
           "avg": 4.72,
           "top4": 44.9,
-          "win": 16.5,
-          "count": 20241
+          "win": 16.4,
+          "count": 20293
         },
         "bp5": {
           "avg": 4.56,
-          "top4": 47.7,
+          "top4": 47.4,
           "win": 17.4,
-          "count": 4822
+          "count": 4889
         }
       },
       {
-        "id": "C21",
+        "id": "C20",
         "key": "DA_Collab19_Katarina_Lillia_Karthus_Syndra_Jinx_NunuAndWillump_112345",
         "units": [
           "DA_Katarina19",
@@ -583,51 +555,52 @@ window.SEASON_DATA = {
           "DA_Nunu19"
         ],
         "sharedTraits": [],
-        "games": 861904,
+        "games": 871222,
         "activeAvg": 4.7,
-        "activeGames": 21216,
+        "activeGames": 21322,
         "bp3": {
           "avg": 4.75,
           "top4": 44,
-          "win": 17.4,
-          "count": 16385
+          "win": 17.2,
+          "count": 16433
         },
         "bp5": {
-          "avg": 4.54,
-          "top4": 48.3,
+          "avg": 4.53,
+          "top4": 48.4,
+          "win": 15.9,
+          "count": 4889
+        }
+      },
+      {
+        "id": "C21",
+        "key": "DA_Collab19_Kayn_RenataGlasc_Renekton_Braum_Evelynn_DrMundo_122335",
+        "units": [
+          "DA_Kayn19",
+          "DA_RenataGlasc19",
+          "DA_Renekton19",
+          "DA_Braum19",
+          "DA_Evelynn19",
+          "DA_DrMundo19"
+        ],
+        "sharedTraits": [],
+        "games": 894501,
+        "activeAvg": 4.71,
+        "activeGames": 36896,
+        "bp3": {
+          "avg": 4.72,
+          "top4": 45,
+          "win": 16.4,
+          "count": 30192
+        },
+        "bp5": {
+          "avg": 4.68,
+          "top4": 45.2,
           "win": 15.6,
-          "count": 4831
+          "count": 6704
         }
       },
       {
         "id": "C22",
-        "key": "DA_Collab19_Katarina_Taric_Karthus_Galio_Xayah_11234",
-        "units": [
-          "DA_Katarina19",
-          "DA_Taric19",
-          "DA_Karthus19",
-          "DA_Galio19",
-          "DA_Xayah19"
-        ],
-        "sharedTraits": [],
-        "games": 977811,
-        "activeAvg": 4.71,
-        "activeGames": 30645,
-        "bp3": {
-          "avg": 4.71,
-          "top4": 44.7,
-          "win": 17.9,
-          "count": 23743
-        },
-        "bp5": {
-          "avg": 4.73,
-          "top4": 43.5,
-          "win": 14.1,
-          "count": 6902
-        }
-      },
-      {
-        "id": "C23",
         "key": "DA_Collab19_Lillia_Illaoi_RenataGlasc_Briar_Mel_12234",
         "units": [
           "DA_Lillia19",
@@ -637,24 +610,24 @@ window.SEASON_DATA = {
           "DA_Mel19"
         ],
         "sharedTraits": [],
-        "games": 908102,
+        "games": 914968,
         "activeAvg": 4.71,
-        "activeGames": 31727,
+        "activeGames": 31520,
         "bp3": {
-          "avg": 4.82,
-          "top4": 43.1,
-          "win": 16.3,
-          "count": 24169
+          "avg": 4.83,
+          "top4": 42.8,
+          "win": 16.2,
+          "count": 23987
         },
         "bp5": {
-          "avg": 4.34,
+          "avg": 4.33,
           "top4": 51,
-          "win": 19.8,
-          "count": 7558
+          "win": 19.7,
+          "count": 7533
         }
       },
       {
-        "id": "C24",
+        "id": "C23",
         "key": "DA_Collab19_Varus_Lux_Renekton_Braum_Garen_12234",
         "units": [
           "DA_Varus19",
@@ -664,24 +637,78 @@ window.SEASON_DATA = {
           "DA_Garen19"
         ],
         "sharedTraits": [],
-        "games": 826740,
+        "games": 829785,
         "activeAvg": 4.72,
-        "activeGames": 28418,
+        "activeGames": 27939,
         "bp3": {
           "avg": 4.84,
-          "top4": 42.6,
-          "win": 13.3,
-          "count": 21771
+          "top4": 42.7,
+          "win": 13.4,
+          "count": 21399
         },
         "bp5": {
-          "avg": 4.33,
-          "top4": 51.7,
+          "avg": 4.31,
+          "top4": 52.1,
           "win": 16.8,
-          "count": 6647
+          "count": 6540
+        }
+      },
+      {
+        "id": "C24",
+        "key": "DA_Collab19_Katarina_Taric_Karthus_Galio_Xayah_11234",
+        "units": [
+          "DA_Katarina19",
+          "DA_Taric19",
+          "DA_Karthus19",
+          "DA_Galio19",
+          "DA_Xayah19"
+        ],
+        "sharedTraits": [],
+        "games": 986106,
+        "activeAvg": 4.73,
+        "activeGames": 30544,
+        "bp3": {
+          "avg": 4.72,
+          "top4": 44.4,
+          "win": 17.9,
+          "count": 23665
+        },
+        "bp5": {
+          "avg": 4.74,
+          "top4": 43.3,
+          "win": 13.8,
+          "count": 6879
         }
       },
       {
         "id": "C25",
+        "key": "DA_Collab19_Katarina_Zoe_Gragas_Malzahar_Garen_11234",
+        "units": [
+          "DA_Katarina19",
+          "DA_Zoe19",
+          "DA_Gragas19",
+          "DA_Malzahar19",
+          "DA_Garen19"
+        ],
+        "sharedTraits": [],
+        "games": 891288,
+        "activeAvg": 4.8,
+        "activeGames": 30873,
+        "bp3": {
+          "avg": 4.82,
+          "top4": 42.4,
+          "win": 16.1,
+          "count": 24162
+        },
+        "bp5": {
+          "avg": 4.74,
+          "top4": 43.3,
+          "win": 14.3,
+          "count": 6711
+        }
+      },
+      {
+        "id": "C26",
         "key": "DA_Collab19_Gnar_Yunara_Gragas_Qiyana_Syndra_Vladimir_112235",
         "units": [
           "DA_Gnar19",
@@ -692,79 +719,24 @@ window.SEASON_DATA = {
           "DA_Vladimir19"
         ],
         "sharedTraits": [],
-        "games": 883561,
-        "activeAvg": 4.82,
-        "activeGames": 30044,
+        "games": 897891,
+        "activeAvg": 4.81,
+        "activeGames": 30480,
         "bp3": {
-          "avg": 4.73,
+          "avg": 4.72,
           "top4": 45.4,
-          "win": 15.1,
-          "count": 22929
+          "win": 15.2,
+          "count": 23313
         },
         "bp5": {
           "avg": 5.1,
-          "top4": 37.9,
+          "top4": 37.8,
           "win": 9.7,
-          "count": 7115
-        }
-      },
-      {
-        "id": "C26",
-        "key": "DA_Collab19_Katarina_Zoe_Gragas_Malzahar_Garen_11234",
-        "units": [
-          "DA_Katarina19",
-          "DA_Zoe19",
-          "DA_Gragas19",
-          "DA_Malzahar19",
-          "DA_Garen19"
-        ],
-        "sharedTraits": [],
-        "games": 886401,
-        "activeAvg": 4.82,
-        "activeGames": 30665,
-        "bp3": {
-          "avg": 4.83,
-          "top4": 42.3,
-          "win": 16.2,
-          "count": 24044
-        },
-        "bp5": {
-          "avg": 4.76,
-          "top4": 43,
-          "win": 14.4,
-          "count": 6621
+          "count": 7167
         }
       },
       {
         "id": "C27",
-        "key": "DA_Collab19_Taric_Camille_Ezreal_Senna_Tibbers_DrMundo_122335",
-        "units": [
-          "DA_Taric19",
-          "DA_Camille19",
-          "DA_Ezreal19",
-          "DA_Senna19",
-          "DA_Tibbers19",
-          "DA_DrMundo19"
-        ],
-        "sharedTraits": [],
-        "games": 913058,
-        "activeAvg": 4.87,
-        "activeGames": 22204,
-        "bp3": {
-          "avg": 4.89,
-          "top4": 41.9,
-          "win": 15.1,
-          "count": 17423
-        },
-        "bp5": {
-          "avg": 4.8,
-          "top4": 43.5,
-          "win": 11.4,
-          "count": 4781
-        }
-      },
-      {
-        "id": "C28",
         "key": "DA_Collab19_Kennen_Gnar_Ezreal_RenataGlasc_Evelynn_Locke_112234",
         "units": [
           "DA_Gnar19",
@@ -775,20 +747,48 @@ window.SEASON_DATA = {
           "DA_Locke19"
         ],
         "sharedTraits": [],
-        "games": 826388,
+        "games": 834560,
         "activeAvg": 4.88,
-        "activeGames": 23872,
+        "activeGames": 23934,
         "bp3": {
           "avg": 4.79,
-          "top4": 44.2,
-          "win": 14.8,
-          "count": 18594
+          "top4": 44.3,
+          "win": 14.9,
+          "count": 18639
         },
         "bp5": {
-          "avg": 5.17,
-          "top4": 36.9,
-          "win": 8.4,
-          "count": 5278
+          "avg": 5.19,
+          "top4": 36.8,
+          "win": 8.1,
+          "count": 5295
+        }
+      },
+      {
+        "id": "C28",
+        "key": "DA_Collab19_Taric_Camille_Ezreal_Senna_Tibbers_DrMundo_122335",
+        "units": [
+          "DA_Taric19",
+          "DA_Camille19",
+          "DA_Ezreal19",
+          "DA_Senna19",
+          "DA_Tibbers19",
+          "DA_DrMundo19"
+        ],
+        "sharedTraits": [],
+        "games": 919242,
+        "activeAvg": 4.88,
+        "activeGames": 22125,
+        "bp3": {
+          "avg": 4.9,
+          "top4": 41.6,
+          "win": 15,
+          "count": 17368
+        },
+        "bp5": {
+          "avg": 4.81,
+          "top4": 43.5,
+          "win": 11.6,
+          "count": 4757
         }
       },
       {
@@ -802,48 +802,48 @@ window.SEASON_DATA = {
           "DA_Jhin19"
         ],
         "sharedTraits": [],
-        "games": 829227,
-        "activeAvg": 4.91,
-        "activeGames": 23544,
+        "games": 836133,
+        "activeAvg": 4.9,
+        "activeGames": 23638,
         "bp3": {
-          "avg": 4.97,
-          "top4": 39.8,
-          "win": 13.5,
-          "count": 17380
+          "avg": 4.96,
+          "top4": 40,
+          "win": 13.7,
+          "count": 17475
         },
         "bp5": {
           "avg": 4.72,
-          "top4": 44.8,
-          "win": 11,
-          "count": 6164
+          "top4": 45.1,
+          "win": 10.7,
+          "count": 6163
         }
       },
       {
         "id": "C30",
-        "key": "DA_Collab19_Sett_Zoe_RenataGlasc_Senna_Tibbers_Rell_112335",
+        "key": "DA_Collab19_Lillia_Ezreal_Renekton_Malzahar_Jinx_Zeri_122345",
         "units": [
-          "DA_Sett19",
-          "DA_Zoe19",
-          "DA_RenataGlasc19",
-          "DA_Senna19",
-          "DA_Tibbers19",
-          "DA_Rell19"
+          "DA_Lillia19",
+          "DA_Ezreal19",
+          "DA_Renekton19",
+          "DA_Malzahar19",
+          "DA_Jinx19",
+          "DA_Zeri19"
         ],
         "sharedTraits": [],
-        "games": 835366,
-        "activeAvg": 4.91,
-        "activeGames": 24852,
+        "games": 827933,
+        "activeAvg": 4.92,
+        "activeGames": 27849,
         "bp3": {
-          "avg": 4.94,
-          "top4": 40.7,
-          "win": 15.1,
-          "count": 19228
+          "avg": 5.02,
+          "top4": 39.2,
+          "win": 12.7,
+          "count": 21478
         },
         "bp5": {
-          "avg": 4.81,
-          "top4": 43.1,
-          "win": 13.5,
-          "count": 5624
+          "avg": 4.57,
+          "top4": 47.8,
+          "win": 14.6,
+          "count": 6371
         }
       },
       {
@@ -857,48 +857,48 @@ window.SEASON_DATA = {
           "DA_Yuumi19"
         ],
         "sharedTraits": [],
-        "games": 815240,
+        "games": 820941,
         "activeAvg": 4.92,
-        "activeGames": 24017,
+        "activeGames": 24129,
         "bp3": {
           "avg": 4.98,
-          "top4": 40,
+          "top4": 39.8,
           "win": 13.2,
-          "count": 18152
+          "count": 18306
         },
         "bp5": {
           "avg": 4.73,
-          "top4": 43.9,
-          "win": 11.8,
-          "count": 5865
+          "top4": 44.1,
+          "win": 11.7,
+          "count": 5823
         }
       },
       {
         "id": "C32",
-        "key": "DA_Collab19_Lillia_Ezreal_Renekton_Malzahar_Jinx_Zeri_122345",
+        "key": "DA_Collab19_Sett_Zoe_RenataGlasc_Senna_Tibbers_Rell_112335",
         "units": [
-          "DA_Lillia19",
-          "DA_Ezreal19",
-          "DA_Renekton19",
-          "DA_Malzahar19",
-          "DA_Jinx19",
-          "DA_Zeri19"
+          "DA_Sett19",
+          "DA_Zoe19",
+          "DA_RenataGlasc19",
+          "DA_Senna19",
+          "DA_Tibbers19",
+          "DA_Rell19"
         ],
         "sharedTraits": [],
-        "games": 823565,
-        "activeAvg": 4.93,
-        "activeGames": 28104,
+        "games": 838226,
+        "activeAvg": 4.92,
+        "activeGames": 24487,
         "bp3": {
-          "avg": 5.02,
-          "top4": 39.2,
-          "win": 12.8,
-          "count": 21651
+          "avg": 4.95,
+          "top4": 40.4,
+          "win": 15,
+          "count": 18895
         },
         "bp5": {
-          "avg": 4.6,
-          "top4": 47.2,
-          "win": 14.5,
-          "count": 6453
+          "avg": 4.81,
+          "top4": 42.9,
+          "win": 13.6,
+          "count": 5592
         }
       },
       {
@@ -912,20 +912,20 @@ window.SEASON_DATA = {
           "DA_Shyvana19"
         ],
         "sharedTraits": [],
-        "games": 909683,
+        "games": 920649,
         "activeAvg": 4.97,
-        "activeGames": 26320,
+        "activeGames": 26063,
         "bp3": {
-          "avg": 4.97,
-          "top4": 41,
+          "avg": 4.98,
+          "top4": 40.8,
           "win": 14.6,
-          "count": 20768
+          "count": 20514
         },
         "bp5": {
           "avg": 4.96,
           "top4": 40,
           "win": 13.8,
-          "count": 5552
+          "count": 5549
         }
       },
       {
@@ -939,20 +939,20 @@ window.SEASON_DATA = {
           "DA_Graves19"
         ],
         "sharedTraits": [],
-        "games": 807221,
-        "activeAvg": 5.04,
-        "activeGames": 24163,
+        "games": 816068,
+        "activeAvg": 5.02,
+        "activeGames": 24174,
         "bp3": {
-          "avg": 5.09,
-          "top4": 38.8,
-          "win": 12.1,
-          "count": 18658
+          "avg": 5.06,
+          "top4": 39.4,
+          "win": 12.4,
+          "count": 18681
         },
         "bp5": {
-          "avg": 4.88,
-          "top4": 41.7,
-          "win": 11.4,
-          "count": 5505
+          "avg": 4.89,
+          "top4": 41.3,
+          "win": 11.6,
+          "count": 5493
         }
       },
       {
@@ -966,20 +966,20 @@ window.SEASON_DATA = {
           "DA_Yone19"
         ],
         "sharedTraits": [],
-        "games": 830444,
+        "games": 835446,
         "activeAvg": 5.05,
-        "activeGames": 22656,
+        "activeGames": 22489,
         "bp3": {
-          "avg": 5.12,
-          "top4": 37.5,
-          "win": 12.2,
-          "count": 16813
+          "avg": 5.13,
+          "top4": 37.3,
+          "win": 12,
+          "count": 16684
         },
         "bp5": {
-          "avg": 4.84,
+          "avg": 4.83,
           "top4": 42.6,
-          "win": 10.3,
-          "count": 5843
+          "win": 10.4,
+          "count": 5805
         }
       },
       {
@@ -993,20 +993,20 @@ window.SEASON_DATA = {
           "DA_Xayah19"
         ],
         "sharedTraits": [],
-        "games": 871437,
+        "games": 881164,
         "activeAvg": 5.07,
-        "activeGames": 27811,
+        "activeGames": 27591,
         "bp3": {
-          "avg": 5.02,
-          "top4": 39.1,
+          "avg": 5.03,
+          "top4": 39,
           "win": 15.5,
-          "count": 22849
+          "count": 22564
         },
         "bp5": {
-          "avg": 5.28,
-          "top4": 34.6,
+          "avg": 5.27,
+          "top4": 34.5,
           "win": 10.6,
-          "count": 4962
+          "count": 5027
         }
       },
       {
@@ -1020,20 +1020,20 @@ window.SEASON_DATA = {
           "DA_Aurora19"
         ],
         "sharedTraits": [],
-        "games": 830845,
+        "games": 836283,
         "activeAvg": 5.09,
-        "activeGames": 19289,
+        "activeGames": 19371,
         "bp3": {
           "avg": 5.12,
           "top4": 37.7,
-          "win": 12.3,
-          "count": 14759
+          "win": 12.1,
+          "count": 14804
         },
         "bp5": {
-          "avg": 5.01,
-          "top4": 39.3,
-          "win": 10.9,
-          "count": 4530
+          "avg": 5,
+          "top4": 39.6,
+          "win": 11,
+          "count": 4567
         }
       },
       {
@@ -1047,20 +1047,20 @@ window.SEASON_DATA = {
           "DA_Ahri19"
         ],
         "sharedTraits": [],
-        "games": 661121,
+        "games": 662951,
         "activeAvg": 5.12,
-        "activeGames": 20875,
+        "activeGames": 20571,
         "bp3": {
-          "avg": 5.24,
-          "top4": 35.6,
+          "avg": 5.23,
+          "top4": 35.8,
           "win": 10.4,
-          "count": 15339
+          "count": 15048
         },
         "bp5": {
-          "avg": 4.78,
+          "avg": 4.8,
           "top4": 43.9,
-          "win": 11.1,
-          "count": 5536
+          "win": 10.8,
+          "count": 5523
         }
       },
       {
@@ -1074,20 +1074,20 @@ window.SEASON_DATA = {
           "DA_Yone19"
         ],
         "sharedTraits": [],
-        "games": 832415,
+        "games": 838612,
         "activeAvg": 5.16,
-        "activeGames": 23349,
+        "activeGames": 23324,
         "bp3": {
-          "avg": 5.18,
-          "top4": 37,
+          "avg": 5.19,
+          "top4": 36.7,
           "win": 12.4,
-          "count": 17400
+          "count": 17439
         },
         "bp5": {
-          "avg": 5.08,
-          "top4": 37.6,
-          "win": 12.1,
-          "count": 5949
+          "avg": 5.07,
+          "top4": 37.8,
+          "win": 12,
+          "count": 5885
         }
       },
       {
@@ -1101,20 +1101,20 @@ window.SEASON_DATA = {
           "DA_Draven19"
         ],
         "sharedTraits": [],
-        "games": 833518,
-        "activeAvg": 5.3,
-        "activeGames": 19018,
+        "games": 841695,
+        "activeAvg": 5.31,
+        "activeGames": 19077,
         "bp3": {
-          "avg": 5.24,
-          "top4": 35.7,
-          "win": 13.1,
-          "count": 14161
+          "avg": 5.25,
+          "top4": 35.5,
+          "win": 13,
+          "count": 14264
         },
         "bp5": {
-          "avg": 5.49,
-          "top4": 31.2,
-          "win": 7.8,
-          "count": 4857
+          "avg": 5.47,
+          "top4": 31.4,
+          "win": 7.7,
+          "count": 4813
         }
       }
     ]
